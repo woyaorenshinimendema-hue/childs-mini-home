@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="rainSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C9D9E4"/>
+      <stop offset="60%" stop-color="#DDE7EC"/>
+      <stop offset="100%" stop-color="#F2ECE2"/>
+    </linearGradient>
+    <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7CA1B8"/>
+      <stop offset="100%" stop-color="#A6C1D1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#rainSky)"/>
+
+  <!-- Misty distant hills -->
+  <path d="M 0 265 Q 150 205 320 245 T 640 225 Q 720 218 800 240 L 800 320 L 0 320 Z" fill="#A8BAC5" fill-opacity="0.45"/>
+
+  <!-- Calm sea band -->
+  <rect x="0" y="302" width="800" height="72" fill="url(#seaGrad)" fill-opacity="0.72"/>
+  <g stroke="#FFFDF9" stroke-opacity="0.42" stroke-width="2" stroke-linecap="round">
+    <line x1="90" y1="322" x2="180" y2="322"/>
+    <line x1="490" y1="336" x2="610" y2="336"/>
+    <line x1="280" y1="352" x2="360" y2="352"/>
+  </g>
+
+  <!-- Overhead catenary wire & poles -->
+  <line x1="0" y1="158" x2="800" y2="158" stroke="#6F675E" stroke-opacity="0.28" stroke-width="1.5"/>
+  <g stroke="#6F675E" stroke-opacity="0.38" stroke-width="5" stroke-linecap="round">
+    <line x1="110" y1="158" x2="110" y2="386"/>
+    <line x1="690" y1="158" x2="690" y2="386"/>
+  </g>
+
+  <!-- Track embankment -->
+  <rect x="0" y="366" width="800" height="134" fill="#ECE4D7"/>
+  <rect x="0" y="366" width="800" height="14" fill="#6F927B" fill-opacity="0.52"/>
+  <line x1="0" y1="382" x2="800" y2="382" stroke="#37332E" stroke-opacity="0.26" stroke-width="3"/>
+
+  <!-- Vintage coastal tram (two-tone green & cream) -->
+  <g transform="translate(216 244)">
+    <!-- Pantograph -->
+    <polyline points="175,0 155,-42 195,-84" fill="none" stroke="#6F675E" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="168" y1="-84" x2="222" y2="-84" stroke="#6F675E" stroke-width="3" stroke-linecap="round"/>
+    <!-- Body -->
+    <rect x="0" y="0" width="368" height="122" rx="22" fill="#FFFDF9" stroke="#C9C0B4" stroke-width="1.5"/>
+    <path d="M 0 64 L 368 64 L 368 100 Q 368 122 346 122 L 22 122 Q 0 122 0 100 Z" fill="#6F927B"/>
+    <rect x="0" y="64" width="368" height="10" fill="#E8C99B"/>
+    <!-- Warm glowing windows -->
+    <g fill="#E8C99B" fill-opacity="0.45" stroke="#DDD2C4" stroke-width="1.5">
+      <rect x="26" y="20" width="52" height="36" rx="6"/>
+      <rect x="92" y="20" width="56" height="36" rx="6"/>
+      <rect x="162" y="20" width="56" height="36" rx="6"/>
+      <rect x="232" y="20" width="56" height="36" rx="6"/>
+      <rect x="302" y="20" width="40" height="36" rx="6"/>
+    </g>
+    <!-- Headlight -->
+    <circle cx="364" cy="96" r="8" fill="#FFF7DC"/>
+    <ellipse cx="428" cy="100" rx="58" ry="18" fill="#FFF7DC" fill-opacity="0.28"/>
+    <!-- Wheels -->
+    <circle cx="78" cy="126" r="14" fill="#37332E" fill-opacity="0.78"/>
+    <circle cx="118" cy="126" r="14" fill="#37332E" fill-opacity="0.78"/>
+    <circle cx="250" cy="126" r="14" fill="#37332E" fill-opacity="0.78"/>
+    <circle cx="290" cy="126" r="14" fill="#37332E" fill-opacity="0.78"/>
+  </g>
+
+  <!-- Soft hydrangea bushes in foreground -->
+  <g transform="translate(88 416)">
+    <ellipse cx="30" cy="30" rx="44" ry="26" fill="#6F927B" fill-opacity="0.65"/>
+    <circle cx="18" cy="12" r="18" fill="#7CA1B8" fill-opacity="0.72"/>
+    <circle cx="42" cy="16" r="15" fill="#A6C1D1" fill-opacity="0.8"/>
+    <circle cx="28" cy="24" r="11" fill="#FFFDF9" fill-opacity="0.5"/>
+  </g>
+  <g transform="translate(650 420)">
+    <ellipse cx="42" cy="32" rx="50" ry="28" fill="#6F927B" fill-opacity="0.6"/>
+    <circle cx="32" cy="10" r="19" fill="#9BB5C6" fill-opacity="0.75"/>
+    <circle cx="58" cy="18" r="16" fill="#D98C6C" fill-opacity="0.38"/>
+  </g>
+
+  <!-- Diagonal gentle raindrops -->
+  <g stroke="#FFFDF9" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round">
+    <line x1="90" y1="40" x2="78" y2="82"/>
+    <line x1="185" y1="90" x2="173" y2="132"/>
+    <line x1="295" y1="32" x2="283" y2="74"/>
+    <line x1="420" y1="68" x2="408" y2="110"/>
+    <line x1="560" y1="45" x2="548" y2="87"/>
+    <line x1="680" y1="92" x2="668" y2="134"/>
+    <line x1="140" y1="210" x2="128" y2="252"/>
+    <line x1="630" y1="205" x2="618" y2="247"/>
+    <line x1="740" y1="168" x2="728" y2="210"/>
+    <line x1="48" y1="150" x2="36" y2="192"/>
+  </g>
+</svg>

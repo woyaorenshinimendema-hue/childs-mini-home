@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7EFF3"/>
+      <stop offset="38%" stop-color="#F7DFC9"/>
+      <stop offset="68%" stop-color="#EBB497"/>
+      <stop offset="100%" stop-color="#FAF6F0"/>
+    </linearGradient>
+    <linearGradient id="sunsetSea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7CA1B8"/>
+      <stop offset="45%" stop-color="#9CB7C6"/>
+      <stop offset="100%" stop-color="#D7E0E0"/>
+    </linearGradient>
+    <radialGradient id="sunDisc" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF5"/>
+      <stop offset="60%" stop-color="#F7E3BE"/>
+      <stop offset="100%" stop-color="#E8C99B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sunsetSky)"/>
+
+  <!-- Glowing setting sun -->
+  <circle cx="400" cy="285" r="150" fill="url(#sunDisc)"/>
+  <circle cx="400" cy="292" r="64" fill="#FFFDF5" fill-opacity="0.9"/>
+
+  <!-- Soft long sunset clouds -->
+  <g fill="#FFFDF9" fill-opacity="0.58">
+    <ellipse cx="180" cy="140" rx="92" ry="18"/>
+    <ellipse cx="620" cy="164" rx="108" ry="16"/>
+    <ellipse cx="470" cy="96" rx="64" ry="12"/>
+  </g>
+
+  <!-- Ocean horizon -->
+  <rect x="0" y="308" width="800" height="192" fill="url(#sunsetSea)"/>
+
+  <!-- Golden sun reflection ripples on water -->
+  <g fill="#FFFDF5" fill-opacity="0.62">
+    <rect x="336" y="320" width="128" height="6" rx="3"/>
+    <rect x="352" y="338" width="96" height="5" rx="2.5" fill-opacity="0.5"/>
+    <rect x="322" y="358" width="156" height="5.5" rx="2.8" fill-opacity="0.45"/>
+    <rect x="364" y="382" width="72" height="4.5" rx="2.2" fill-opacity="0.42"/>
+    <rect x="344" y="408" width="112" height="4" rx="2" fill-opacity="0.34"/>
+    <rect x="374" y="438" width="52" height="3.5" rx="1.8" fill-opacity="0.28"/>
+  </g>
+
+  <!-- Gentle wave highlights -->
+  <g stroke="#FFFDF9" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round">
+    <line x1="80" y1="364" x2="176" y2="364"/>
+    <line x1="600" y1="392" x2="710" y2="392"/>
+    <line x1="150" y1="432" x2="245" y2="432"/>
+  </g>
+
+  <!-- Curved dashed flight trail -->
+  <path d="M 110 278 Q 275 186 480 184" fill="none" stroke="#FFFDF9" stroke-width="2.5" stroke-dasharray="8 9" stroke-linecap="round" stroke-opacity="0.82"/>
+
+  <!-- White paper plane -->
+  <g transform="translate(492 178) rotate(-8)">
+    <polygon points="0,0 76,-12 22,22" fill="#FFFDF9"/>
+    <polygon points="0,0 76,-12 10,8" fill="#F2EAE0"/>
+    <polygon points="10,8 22,22 28,6" fill="#DFD5C7"/>
+  </g>
+
+  <!-- Two tiny distant birds -->
+  <g fill="none" stroke="#37332E" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round">
+    <path d="M 272 226 q 7 -6 14 0 q 7 -6 14 0"/>
+    <path d="M 314 206 q 5 -4 10 0 q 5 -4 10 0"/>
+  </g>
+</svg>

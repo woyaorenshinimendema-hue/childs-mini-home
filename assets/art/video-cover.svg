@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="summerSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7CA1B8"/>
+      <stop offset="52%" stop-color="#B9D2E0"/>
+      <stop offset="100%" stop-color="#FAF6F0"/>
+    </linearGradient>
+    <radialGradient id="glassShine" cx="32%" cy="28%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#DDEBF2" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7CA1B8" stop-opacity="0.25"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#summerSky)"/>
+
+  <!-- Big soft summer cumulus clouds -->
+  <g fill="#FFFDF9" fill-opacity="0.88">
+    <circle cx="170" cy="340" r="68"/>
+    <circle cx="240" cy="322" r="56"/>
+    <circle cx="110" cy="368" r="52"/>
+    <circle cx="628" cy="348" r="72"/>
+    <circle cx="556" cy="360" r="54"/>
+    <circle cx="702" cy="366" r="58"/>
+    <rect x="0" y="370" width="800" height="130" fill="#FAF6F0"/>
+  </g>
+  <ellipse cx="400" cy="378" rx="220" ry="38" fill="#FFFDF9" fill-opacity="0.7"/>
+
+  <!-- Wooden eaves at top corner -->
+  <rect x="0" y="0" width="800" height="24" fill="#D2B48C"/>
+  <rect x="0" y="24" width="800" height="8" fill="#B5956B" fill-opacity="0.5"/>
+
+  <!-- Glass furin (Japanese wind chime) -->
+  <g transform="translate(400 32)">
+    <!-- Hanging string -->
+    <line x1="0" y1="0" x2="0" y2="54" stroke="#37332E" stroke-opacity="0.45" stroke-width="2"/>
+    <!-- Glass dome -->
+    <circle cx="0" cy="112" r="60" fill="url(#glassShine)" stroke="#FFFDF9" stroke-width="2.5"/>
+    <ellipse cx="0" cy="166" rx="34" ry="8" fill="#7CA1B8" fill-opacity="0.28"/>
+    <!-- Painted goldfish-inspired soft sage & apricot petals inside glass -->
+    <path d="M -28 122 Q -10 100 10 120 Q -6 142 -28 122 Z" fill="#D98C6C" fill-opacity="0.62"/>
+    <circle cx="18" cy="108" r="7" fill="#6F927B" fill-opacity="0.5"/>
+    <circle cx="-10" cy="136" r="4.5" fill="#E8C99B" fill-opacity="0.75"/>
+    <!-- Highlight crescent -->
+    <path d="M -36 90 Q -24 68 -4 66" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-opacity="0.82"/>
+    <!-- Clapper string & wooden bead -->
+    <line x1="0" y1="126" x2="10" y2="196" stroke="#37332E" stroke-opacity="0.45" stroke-width="1.6"/>
+    <circle cx="6" cy="162" r="5" fill="#E8C99B"/>
+    <!-- Tanzaku paper slip swaying gently -->
+    <g transform="translate(10 196) rotate(-11)">
+      <rect x="-20" y="0" width="40" height="122" rx="4" fill="#FFFDF9" stroke="#E5DCD0" stroke-width="1.5"/>
+      <rect x="-20" y="96" width="40" height="26" rx="0" fill="#6F927B" fill-opacity="0.28"/>
+      <line x1="0" y1="18" x2="0" y2="82" stroke="#D98C6C" stroke-width="2" stroke-dasharray="3 5" stroke-opacity="0.65"/>
+      <circle cx="0" cy="10" r="2.2" fill="#9E958A"/>
+    </g>
+  </g>
+
+  <!-- Breeze lines -->
+  <g fill="none" stroke="#FFFDF9" stroke-opacity="0.68" stroke-width="2.5" stroke-linecap="round">
+    <path d="M 110 172 Q 190 156 260 180"/>
+    <path d="M 526 220 Q 610 196 692 222"/>
+    <path d="M 164 264 Q 230 250 286 270" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- Subtle translucent play badge -->
+  <g transform="translate(400 250)">
+    <circle cx="0" cy="0" r="38" fill="#FFFDF9" fill-opacity="0.86" stroke="#E5DCD0" stroke-width="1.5"/>
+    <polygon points="-10,-15 16,0 -10,15" fill="#37332E" fill-opacity="0.84"/>
+  </g>
+
+  <!-- Corner duration tag -->
+  <g transform="translate(692 436)">
+    <rect x="0" y="0" width="66" height="28" rx="14" fill="#37332E" fill-opacity="0.72"/>
+    <text x="33" y="18" text-anchor="middle" font-family="monospace" font-size="12" fill="#FFFDF9">00:24</text>
+  </g>
+</svg>

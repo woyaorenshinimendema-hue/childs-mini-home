@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>和风色卡便签机 · child’s MINI home</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFDF9;
+      --surface-soft: #F4EFE6;
+      --border: #E8DEC9;
+      --ink: #37332E;
+      --ink-soft: #6F675E;
+      --ink-muted: #9E958A;
+      --sage: #6F927B;
+      --apricot: #D48566;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(55, 51, 46, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .chip:hover { transform: translateY(-1px); }
+
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFDF9;
+    }
+
+    .chip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 51, 46, 0.15);
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(55, 51, 46, 0.08);
+    }
+
+    .swatch-fill {
+      width: 100%;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(55, 51, 46, 0.06);
+    }
+
+    .swatch-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      padding-bottom: 2px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #FCF9F4;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(111, 146, 123, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 140px;
+      appearance: none;
+      border: none;
+      background: var(--sage);
+      color: #FFFDF9;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.15s ease;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 13px;
+      padding: 11px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .btn-primary:hover, .btn-secondary:hover { transform: translateY(-1px); }
+
+    .preview-wrap {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(55, 51, 46, 0.1);
+      display: block;
+    }
+
+    .toast {
+      font-size: 12px;
+      color: var(--ink-muted);
+      min-height: 18px;
+    }
+
+    @media (max-width: 740px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .swatches {
+        gap: 6px;
+      }
+      .swatch-hex {
+        font-size: 9.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="panel">
+      <div>
+        <span class="section-label">选择四季配色 · 或随机生成</span>
+        <div id="presetRow" class="preset-row"></div>
+      </div>
+
+      <div>
+        <span class="section-label">点击任意色块复制色值</span>
+        <div id="swatchRow" class="swatches"></div>
+      </div>
+
+      <div>
+        <label class="section-label" for="titleInput">卡片标题</label>
+        <input id="titleInput" type="text" maxlength="20" value="午后抹茶与晴光" />
+      </div>
+
+      <div>
+        <label class="section-label" for="quoteInput">今日摘句</label>
+        <textarea id="quoteInput" maxlength="90">把慢下来的微风、杯里的温热，和刚冒出来的灵感，都折进这张小便签里。</textarea>
+      </div>
+
+      <div>
+        <label class="section-label" for="signInput">落款</label>
+        <input id="signInput" type="text" maxlength="26" value="child’s MINI home" />
+      </div>
+
+      <div class="actions">
+        <button id="btnRandom" type="button" class="btn-secondary">随机灵感配色</button>
+        <button id="btnDownload" type="button" class="btn-primary">保存为 PNG 卡片</button>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <canvas id="cardCanvas" width="760" height="940"></canvas>
+      <div id="toast" class="toast">点击左侧色块即可复制 HEX 色值</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const PRESETS = [
+        {
+          id: 'sakura',
+          name: '春樱',
+          sub: 'SPRING SAKURA',
+          title: '三月微风与浅樱',
+          quote: '愿你今天遇见刚落下的花瓣，也遇见让心里一松的小确幸。',
+          colors: ['#FDF6F0', '#F4D5D1', '#E3A8A1', '#B79E97', '#6E5F5C']
+        },
+        {
+          id: 'matcha',
+          name: '抹茶',
+          sub: 'WARM MATCHA',
+          title: '午后抹茶与晴光',
+          quote: '把慢下来的微风、杯里的温热，和刚冒出来的灵感，都折进这张小便签里。',
+          colors: ['#FAF6F0', '#E8DEC8', '#B8C9B4', '#6F927B', '#455A4C']
+        },
+        {
+          id: 'sky',
+          name: '晴空',
+          sub: 'COASTAL SKY',
+          title: '海边电车与白昼',
+          quote: '雨停后的天空洗得发亮，风里有盐味，也有还没写完的夏天的诗。',
+          colors: ['#F4F8FA', '#D6E5EE', '#9CC0D4', '#739BB3', '#435E70']
+        },
+        {
+          id: 'persimmon',
+          name: '暖柿',
+          sub: 'AUTUMN PERSIMMON',
+          title: '秋日柿红与炉茶',
+          quote: '傍晚的阳光像熟透的柿子，把窗棂和旧书页都染成温柔的琥珀色。',
+          colors: ['#FCF5EE', '#F2DEC5', '#E8B38B', '#D48566', '#7A4E3E']
+        },
+        {
+          id: 'frost',
+          name: '霜雪',
+          sub: 'WINTER FROST',
+          title: '冬晨霜雾与棉衣',
+          quote: '安静的早晨最适合泡一杯热可可，慢慢整理这一年收藏下来的光点。',
+          colors: ['#F8F7F4', '#E5E7E9', '#C3CCD1', '#8E9DA6', '#4A545C']
+        }
+      ];
+
+      const presetRow = document.getElementById('presetRow');
+      const swatchRow = document.getElementById('swatchRow');
+      const titleInput = document.getElementById('titleInput');
+      const quoteInput = document.getElementById('quoteInput');
+      const signInput = document.getElementById('signInput');
+      const btnRandom = document.getElementById('btnRandom');
+      const btnDownload = document.getElementById('btnDownload');
+      const canvas = document.getElementById('cardCanvas');
+      const ctx = canvas.getContext('2d');
+      const toast = document.getElementById('toast');
+
+      let current = {
+        id: PRESETS[1].id,
+        sub: PRESETS[1].sub,
+        colors: [...PRESETS[1].colors]
+      };
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.textContent = '点击左侧色块即可复制 HEX 色值';
+        }, 2200);
+      }
+
+      function hslToHex(h, s, l) {
+        s /= 100; l /= 100;
+        const k = (n) => (n + h / 30) % 12;
+        const a = s * Math.min(l, 1 - l);
+        const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+        const toHex = (x) => Math.round(255 * x).toString(16).padStart(2, '0').toUpperCase();
+        return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+      }
+
+      function generateRandomPalette() {
+        const baseH = Math.floor(Math.random() * 360);
+        const shift = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.floor(Math.random() * 24));
+        const colors = [
+          hslToHex((baseH + 360) % 360, 26, 97),
+          hslToHex((baseH + shift * 0.4 + 360) % 360, 28, 86),
+          hslToHex((baseH + shift * 0.7 + 360) % 360, 30, 72),
+          hslToHex((baseH + shift + 360) % 360, 34, 52),
+          hslToHex((baseH + shift * 1.1 + 360) % 360, 24, 30)
+        ];
+        current = { id: 'custom', sub: 'CUSTOM MOOD', colors };
+        renderPresets();
+        renderSwatches();
+        drawCard();
+        showToast('已生成一组新的柔和和风配色');
+      }
+
+      function renderPresets() {
+        presetRow.innerHTML = '';
+        PRESETS.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (current.id === p.id ? ' active' : '');
+          const dot = document.createElement('span');
+          dot.className = 'chip-dot';
+          dot.style.background = p.colors[3];
+          btn.appendChild(dot);
+          btn.appendChild(document.createTextNode(p.name));
+          btn.addEventListener('click', () => {
+            current = { id: p.id, sub: p.sub, colors: [...p.colors] };
+            titleInput.value = p.title;
+            quoteInput.value = p.quote;
+            renderPresets();
+            renderSwatches();
+            drawCard();
+          });
+          presetRow.appendChild(btn);
+        });
+      }
+
+      function renderSwatches() {
+        swatchRow.innerHTML = '';
+        current.colors.forEach((hex) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          const fill = document.createElement('span');
+          fill.className = 'swatch-fill';
+          fill.style.background = hex;
+          const label = document.createElement('span');
+          label.className = 'swatch-hex';
+          label.textContent = hex;
+          btn.appendChild(fill);
+          btn.appendChild(label);
+          btn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(hex);
+              showToast(`已复制色值 ${hex}`);
+            } catch {
+              showToast(`当前色值：${hex}`);
+            }
+          });
+          swatchRow.appendChild(btn);
+        });
+      }
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
+        const chars = Array.from(text);
+        let line = '';
+        let lineCount = 0;
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ch === '\n') {
+            ctx.fillText(line, x, y + lineCount * lineHeight);
+            line = '';
+            lineCount++;
+            if (lineCount >= maxLines) return;
+            continue;
+          }
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+            ctx.fillText(line, x, y + lineCount * lineHeight);
+            line = ch;
+            lineCount++;
+            if (lineCount >= maxLines) return;
+          } else {
+            line = test;
+          }
+        }
+        if (line && lineCount < maxLines) {
+          ctx.fillText(line, x, y + lineCount * lineHeight);
+        }
+      }
+
+      function drawCard() {
+        const W = canvas.width;
+        const H = canvas.height;
+        const cols = current.colors;
+
+        // Outer soft stationery wash
+        ctx.fillStyle = cols[0];
+        ctx.fillRect(0, 0, W, H);
+
+        // Delicate ambient corner glows
+        const g1 = ctx.createRadialGradient(W * 0.14, H * 0.08, 20, W * 0.14, H * 0.08, 300);
+        g1.addColorStop(0, cols[1] + 'AA');
+        g1.addColorStop(1, cols[0] + '00');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W * 0.88, H * 0.9, 20, W * 0.88, H * 0.9, 320);
+        g2.addColorStop(0, cols[2] + '55');
+        g2.addColorStop(1, cols[0] + '00');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Inner cream card
+        ctx.save();
+        ctx.shadowColor = 'rgba(55, 51, 46, 0.08)';
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 12;
+        roundRect(44, 52, W - 88, H - 104, 28);
+        ctx.fillStyle = '#FFFDF9';
+        ctx.fill();
+        ctx.restore();
+
+        roundRect(44, 52, W - 88, H - 104, 28);
+        ctx.strokeStyle = 'rgba(55, 51, 46, 0.07)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Top washi tape strip
+        ctx.save();
+        ctx.translate(W / 2, 50);
+        ctx.rotate(-0.025);
+        roundRect(-84, -18, 168, 36, 4);
+        ctx.fillStyle = cols[2] + 'CC';
+        ctx.fill();
+        ctx.restore();
+
+        // Subtitle badge
+        ctx.fillStyle = '#9E958A';
+        ctx.font = '500 17px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(current.sub, 90, 128);
+
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(dateStr, W - 90, 128);
+
+        // 5 color swatch columns
+        const barX = 90;
+        const barY = 160;
+        const barTotalW = W - 180;
+        const gap = 14;
+        const swW = (barTotalW - gap * 4) / 5;
+        const swH = 330;
+
+        cols.forEach((hex, idx) => {
+          const sx = barX + idx * (swW + gap);
+          roundRect(sx, barY, swW, swH, 16);
+          ctx.fillStyle = hex;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(55, 51, 46, 0.06)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#6F675E';
+          ctx.font = '500 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(hex, sx + swW / 2, barY + swH + 34);
+        });
+
+        // Subtle divider
+        ctx.strokeStyle = 'rgba(55, 51, 46, 0.09)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(90, 566);
+        ctx.lineTo(W - 90, 566);
+        ctx.stroke();
+
+        // Title
+        const title = titleInput.value.trim() || '未命名便签';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#37332E';
+        ctx.font = '600 40px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText(title, 90, 634);
+
+        // Quote
+        const quote = quoteInput.value.trim() || '留一点空白，给今天刚刚吹过的风。';
+        ctx.fillStyle = '#6F675E';
+        ctx.font = '400 25px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+        wrapText(quote, 90, 694, W - 180, 44, 3);
+
+        // Footer color dots + signature
+        const footY = H - 110;
+        cols.slice(1).forEach((hex, idx) => {
+          ctx.beginPath();
+          ctx.arc(100 + idx * 24, footY - 6, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = hex;
+          ctx.fill();
+        });
+
+        const sign = signInput.value.trim() || 'child’s MINI home';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#8F8579';
+        ctx.font = '500 20px Georgia, "Songti SC", serif';
+        ctx.fillText(sign, W - 90, footY);
+
+        // Subtle paper grain dots
+        ctx.fillStyle = 'rgba(55, 51, 46, 0.018)';
+        for (let i = 0; i < 420; i++) {
+          const px = (i * 197) % W;
+          const py = (i * 353) % H;
+          ctx.fillRect(px, py, 2, 2);
+        }
+      }
+
+      titleInput.addEventListener('input', drawCard);
+      quoteInput.addEventListener('input', drawCard);
+      signInput.addEventListener('input', drawCard);
+      btnRandom.addEventListener('click', generateRandomPalette);
+      btnDownload.addEventListener('click', () => {
+        const link = document.createElement('a');
+        const safeName = (titleInput.value.trim() || 'wafu-palette').replace(/[\\/:*?"<>|]/g, '_');
+        link.download = `${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('已导出高清 PNG 便签卡片');
+      });
+
+      renderPresets();
+      renderSwatches();
+      drawCard();
+    })();
+  </script>
+</body>
+</html>

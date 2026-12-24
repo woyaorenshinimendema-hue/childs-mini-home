@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星尘引力琴 · child’s MINI home</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFDF9;
+      --surface-soft: #F3ECE2;
+      --border: #E8DEC9;
+      --ink: #37332E;
+      --ink-soft: #6F675E;
+      --ink-muted: #9E958A;
+      --sage: #6F927B;
+      --sage-soft: #E9F1EB;
+      --apricot: #D48566;
+      --sky: #739BB3;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
+    body.night {
+      --bg: #121722;
+      --surface: #1A2130;
+      --surface-soft: #232C3F;
+      --border: #2F3B52;
+      --ink: #EEF1F6;
+      --ink-soft: #B4BECE;
+      --ink-muted: #7F8CA3;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(55, 51, 46, 0.04);
+    }
+
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    button.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFDF9;
+    }
+
+    button.burst {
+      background: #FBF0EA;
+      border-color: #EFCDBB;
+      color: #A5583B;
+    }
+
+    body.night button.burst {
+      background: rgba(212, 133, 102, 0.2);
+      border-color: rgba(212, 133, 102, 0.45);
+      color: #F4C4B0;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 12px 32px rgba(55, 51, 46, 0.06);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: clamp(360px, 66vh, 520px);
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .hud {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .hud-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.78);
+      border: 1px solid rgba(232, 222, 201, 0.85);
+      backdrop-filter: blur(6px);
+      color: #6F675E;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.night .hud-pill {
+      background: rgba(18, 23, 34, 0.72);
+      border-color: rgba(71, 85, 105, 0.5);
+      color: #B4BECE;
+    }
+
+    @media (max-width: 600px) {
+      .app { padding: 10px; gap: 10px; }
+      button { font-size: 12px; padding: 7px 10px; }
+      #hintPill { max-width: 64%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="toolbar">
+      <div class="group">
+        <button id="btnLaunch" type="button" class="active">发射星体</button>
+        <button id="btnWell" type="button">放置引力源</button>
+        <button id="btnBurst" type="button" class="burst">烟花爆发</button>
+      </div>
+      <div class="group">
+        <button id="btnTheme" type="button">星夜模式</button>
+        <button id="btnSound" type="button">音效: 开</button>
+        <button id="btnReset" type="button">重置</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div class="hud">
+        <span id="hintPill" class="hud-pill">拖拽拉弓发射 · 单击自动入轨 · 碰撞奏响五声音阶</span>
+        <span id="statsPill" class="hud-pill">星体 6 · 引力源 1</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      const btnLaunch = document.getElementById('btnLaunch');
+      const btnWell = document.getElementById('btnWell');
+      const btnBurst = document.getElementById('btnBurst');
+      const btnTheme = document.getElementById('btnTheme');
+      const btnSound = document.getElementById('btnSound');
+      const btnReset = document.getElementById('btnReset');
+      const hintPill = document.getElementById('hintPill');
+      const statsPill = document.getElementById('statsPill');
+
+      const MAX_ORBS = 64;
+      const MAX_WELLS = 5;
+      const TRAIL_LEN = 20;
+      const GRAVITY_G = 3100;
+      const SOFTENING = 420;
+      const MAX_SPEED = 470;
+      const RESONANT_RADIUS = 64;
+      const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+
+      const DAY_PALETTE = ['#6F927B', '#D98C6C', '#7CA1B8', '#C9A26B', '#9D8EB2', '#5F9E9A'];
+      const NIGHT_PALETTE = ['#89C2A1', '#F0A283', '#8BBFE0', '#F0D095', '#C2B0E0', '#7AD1C9'];
+
+      let width = 800;
+      let height = 460;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let mode = 'launch';
+      let isNight = false;
+      let soundOn = true;
+      let audioCtx = null;
+      let lastNoteTime = 0;
+      let time = 0;
+      let lastFrame = performance.now();
+      let initialized = false;
+      let colorIdx = 0;
+
+      let orbs = [];
+      let wells = [];
+      let ripples = [];
+      let dusts = [];
+
+      const drag = {
+        active: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        curX: 0,
+        curY: 0
+      };
+
+      function palette() {
+        return isNight ? NIGHT_PALETTE : DAY_PALETTE;
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function initDusts() {
+        dusts = [];
+        for (let i = 0; i < 42; i++) {
+          dusts.push({
+            rx: Math.random(),
+            ry: Math.random(),
+            r: 0.9 + Math.random() * 1.5,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.6 + Math.random() * 1.4
+          });
+        }
+      }
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playChime(noteHint, intensity = 0.72) {
+        if (!soundOn) return;
+        const ac = ensureAudio();
+        if (!ac || ac.state !== 'running') return;
+        const nowMs = performance.now();
+        if (nowMs - lastNoteTime < 120) return;
+        lastNoteTime = nowMs;
+
+        const idx = Math.abs(Math.floor(noteHint)) % PENTATONIC.length;
+        const freq = PENTATONIC[idx];
+        const t = ac.currentTime;
+        const peak = Math.min(0.085, Math.max(0.025, 0.075 * intensity));
+
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const overtone = ac.createGain();
+        const gain = ac.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, t);
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, t);
+        overtone.gain.setValueAtTime(0.2, t);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(peak, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.68);
+
+        osc1.connect(gain);
+        osc2.connect(overtone);
+        overtone.connect(gain);
+        gain.connect(ac.destination);
+
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + 0.72);
+        osc2.stop(t + 0.72);
+      }
+
+      function addRipple(x, y, color, maxRadius = 52) {
+        ripples.push({ x, y, color, r: 8, maxRadius, life: 1 });
+        if (ripples.length > 40) ripples.shift();
+      }
+
+      function updateStats() {
+        statsPill.textContent = `星体 ${orbs.length} · 引力源 ${wells.length}`;
+      }
+
+      function spawnOrb(x, y, vx, vy, radius = 6, forcedIdx = null) {
+        const pal = palette();
+        const pIdx = forcedIdx !== null ? forcedIdx % pal.length : colorIdx++ % pal.length;
+        const orb = {
+          x, y, vx, vy, r: radius,
+          pIdx,
+          trail: [{ x, y }],
+          ringCooldown: 0,
+          hitCooldown: 0
+        };
+        orbs.push(orb);
+        while (orbs.length > MAX_ORBS) orbs.shift();
+        updateStats();
+        return orb;
+      }
+
+      function addWell(x, y, strength = 1.05) {
+        if (wells.length >= MAX_WELLS) wells.shift();
+        wells.push({ x, y, strength, pulse: Math.random() * Math.PI * 2 });
+        addRipple(x, y, isNight ? '#F0D095' : '#D98C6C', 74);
+        updateStats();
+      }
+
+      function nearestWell(x, y) {
+        let best = null;
+        let bestD2 = Infinity;
+        for (const w of wells) {
+          const d2 = (w.x - x) ** 2 + (w.y - y) ** 2;
+          if (d2 < bestD2) { bestD2 = d2; best = w; }
+        }
+        return best;
+      }
+
+      function orbitalVelocity(x, y, sign = 1) {
+        const w = nearestWell(x, y);
+        if (!w) {
+          const a = Math.random() * Math.PI * 2;
+          return { vx: Math.cos(a) * 95, vy: Math.sin(a) * 95 };
+        }
+        const dx = x - w.x;
+        const dy = y - w.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const tx = (-dy / dist) * sign;
+        const ty = (dx / dist) * sign;
+        const speed = Math.min(230, Math.sqrt((GRAVITY_G * w.strength * dist) / (dist * dist + SOFTENING)) * 1.48);
+        return { vx: tx * speed, vy: ty * speed };
+      }
+
+      function clampSpeed(vx, vy) {
+        const sp = Math.hypot(vx, vy);
+        if (sp > MAX_SPEED) {
+          const s = MAX_SPEED / sp;
+          return { vx: vx * s, vy: vy * s };
+        }
+        return { vx, vy };
+      }
+
+      function computeAccel(x, y) {
+        let ax = 0, ay = 0;
+        for (const w of wells) {
+          const dx = w.x - x;
+          const dy = w.y - y;
+          const d2 = dx * dx + dy * dy + SOFTENING;
+          const inv = 1 / Math.sqrt(d2);
+          const f = (GRAVITY_G * w.strength) / d2;
+          ax += dx * inv * f;
+          ay += dy * inv * f;
+        }
+        return { ax, ay };
+      }
+
+      function seedSystem() {
+        orbs = [];
+        wells = [];
+        ripples = [];
+        colorIdx = 0;
+
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        wells.push({ x: cx, y: cy, strength: 1.2, pulse: 0 });
+
+        const maxR = Math.min(width, height) * 0.42;
+        const specs = [
+          { r: Math.max(58, maxR * 0.45), a: 0.2, e: 1.06, rad: 5.5 },
+          { r: Math.max(76, maxR * 0.58), a: 1.35, e: 0.94, rad: 6.4 },
+          { r: Math.max(96, maxR * 0.72), a: 2.45, e: 1.1, rad: 5.8 },
+          { r: Math.max(114, maxR * 0.85), a: 3.65, e: 0.92, rad: 7.0 },
+          { r: Math.max(128, maxR * 0.96), a: 4.85, e: 1.04, rad: 6.0 },
+          { r: Math.max(82, maxR * 0.62), a: 5.55, e: 1.14, rad: 5.2 }
+        ];
+        specs.forEach((s, i) => {
+          const x = cx + Math.cos(s.a) * s.r;
+          const y = cy + Math.sin(s.a) * s.r * 0.82;
+          const v = orbitalVelocity(x, y, i % 2 === 0 ? 1 : -1);
+          spawnOrb(x, y, v.vx * s.e, v.vy * s.e, s.rad, i);
+        });
+        updateStats();
+      }
+
+      function triggerBurst() {
+        ensureAudio();
+        const origin = wells[0] || { x: width * 0.5, y: height * 0.5 };
+        const baseR = Math.min(width, height) * 0.24;
+        for (let i = 0; i < 12; i++) {
+          const a = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.14;
+          const d = baseR * (0.65 + Math.random() * 0.65);
+          const x = Math.max(18, Math.min(width - 18, origin.x + Math.cos(a) * d));
+          const y = Math.max(18, Math.min(height - 18, origin.y + Math.sin(a) * d));
+          const v = orbitalVelocity(x, y, i % 2 === 0 ? 1 : -1);
+          const jitter = 0.84 + Math.random() * 0.38;
+          spawnOrb(x, y, v.vx * jitter, v.vy * jitter, 4.8 + Math.random() * 2.4);
+        }
+        addRipple(origin.x, origin.y, palette()[colorIdx % palette().length], 108);
+        playChime(Math.floor(Math.random() * PENTATONIC.length), 0.9);
+      }
+
+      function getPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        const pt = getPoint(e);
+        if (mode === 'well') {
+          const idx = wells.findIndex((w) => Math.hypot(w.x - pt.x, w.y - pt.y) <= 26);
+          if (idx >= 0) {
+            const removed = wells.splice(idx, 1)[0];
+            addRipple(removed.x, removed.y, isNight ? '#8BBFE0' : '#7CA1B8', 46);
+            playChime(2, 0.5);
+            updateStats();
+          } else {
+            addWell(pt.x, pt.y, 1.05);
+            playChime(4 + wells.length, 0.72);
+          }
+          return;
+        }
+        drag.active = true;
+        drag.pointerId = e.pointerId;
+        drag.startX = drag.curX = pt.x;
+        drag.startY = drag.curY = pt.y;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+        const pt = getPoint(e);
+        drag.curX = pt.x;
+        drag.curY = pt.y;
+      });
+
+      function endDrag(e) {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+        const pt = getPoint(e);
+        const dx = drag.startX - pt.x;
+        const dy = drag.startY - pt.y;
+        const dist = Math.hypot(dx, dy);
+
+        let vx, vy;
+        if (dist < 8) {
+          const v = orbitalVelocity(drag.startX, drag.startY, Math.random() > 0.5 ? 1 : -1);
+          vx = v.vx; vy = v.vy;
+        } else {
+          const c = clampSpeed(dx * 3.2, dy * 3.2);
+          vx = c.vx; vy = c.vy;
+        }
+        const orb = spawnOrb(drag.startX, drag.startY, vx, vy, 5.2 + Math.random() * 2);
+        addRipple(orb.x, orb.y, palette()[orb.pIdx], 38);
+        playChime(Math.round(((height - orb.y) / height) * (PENTATONIC.length - 1)), 0.7);
+
+        drag.active = false;
+        drag.pointerId = null;
+        if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      btnLaunch.addEventListener('click', () => {
+        mode = 'launch';
+        btnLaunch.classList.add('active');
+        btnWell.classList.remove('active');
+        hintPill.textContent = '拖拽拉弓发射 · 单击自动入轨 · 碰撞奏响五声音阶';
+      });
+      btnWell.addEventListener('click', () => {
+        mode = 'well';
+        btnWell.classList.add('active');
+        btnLaunch.classList.remove('active');
+        hintPill.textContent = '点击空白处放置引力源（最多5个）· 点击已有引力源移除';
+      });
+      btnBurst.addEventListener('click', triggerBurst);
+      btnReset.addEventListener('click', () => {
+        ensureAudio();
+        seedSystem();
+        playChime(5, 0.55);
+      });
+      btnSound.addEventListener('click', () => {
+        soundOn = !soundOn;
+        btnSound.textContent = soundOn ? '音效: 开' : '音效: 关';
+        if (soundOn) { ensureAudio(); playChime(7, 0.45); }
+      });
+      btnTheme.addEventListener('click', () => {
+        isNight = !isNight;
+        document.body.classList.toggle('night', isNight);
+        btnTheme.textContent = isNight ? '暖昼模式' : '星夜模式';
+      });
+
+      function step(dt) {
+        time += dt;
+        for (const w of wells) w.pulse += dt * 2.1;
+
+        for (const orb of orbs) {
+          if (orb.ringCooldown > 0) orb.ringCooldown -= dt;
+          if (orb.hitCooldown > 0) orb.hitCooldown -= dt;
+
+          const { ax, ay } = computeAccel(orb.x, orb.y);
+          orb.vx += ax * dt;
+          orb.vy += ay * dt;
+          const c = clampSpeed(orb.vx, orb.vy);
+          orb.vx = c.vx;
+          orb.vy = c.vy;
+          orb.x += orb.vx * dt;
+          orb.y += orb.vy * dt;
+
+          let bounced = false;
+          if (orb.x < orb.r) { orb.x = orb.r; orb.vx = Math.abs(orb.vx) * 0.92; bounced = true; }
+          else if (orb.x > width - orb.r) { orb.x = width - orb.r; orb.vx = -Math.abs(orb.vx) * 0.92; bounced = true; }
+          if (orb.y < orb.r) { orb.y = orb.r; orb.vy = Math.abs(orb.vy) * 0.92; bounced = true; }
+          else if (orb.y > height - orb.r) { orb.y = height - orb.r; orb.vy = -Math.abs(orb.vy) * 0.92; bounced = true; }
+
+          if (bounced && orb.hitCooldown <= 0) {
+            orb.hitCooldown = 0.28;
+            addRipple(orb.x, orb.y, palette()[orb.pIdx], 28);
+            playChime(Math.round((orb.x / width) * (PENTATONIC.length - 1)), 0.45);
+          }
+
+          for (const w of wells) {
+            const dist = Math.hypot(orb.x - w.x, orb.y - w.y);
+            if (dist < 16) {
+              const nx = (orb.x - w.x) / (dist || 1);
+              const ny = (orb.y - w.y) / (dist || 1);
+              orb.x = w.x + nx * 17;
+              orb.y = w.y + ny * 17;
+              const dot = orb.vx * nx + orb.vy * ny;
+              if (dot < 0) { orb.vx -= 1.8 * dot * nx; orb.vy -= 1.8 * dot * ny; }
+            } else if (Math.abs(dist - RESONANT_RADIUS) < 4.5 && orb.ringCooldown <= 0) {
+              orb.ringCooldown = 0.95;
+              addRipple(w.x, w.y, palette()[orb.pIdx], RESONANT_RADIUS + 24);
+              playChime(orb.pIdx + Math.round(Math.hypot(orb.vx, orb.vy) / 60), 0.42);
+            }
+          }
+
+          orb.trail.push({ x: orb.x, y: orb.y });
+          if (orb.trail.length > TRAIL_LEN) orb.trail.shift();
+        }
+
+        for (let i = 0; i < orbs.length; i++) {
+          for (let j = i + 1; j < orbs.length; j++) {
+            const a = orbs[i], b = orbs[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = a.r + b.r + 1.2;
+            if (dist > 0 && dist < minD) {
+              const nx = dx / dist, ny = dy / dist;
+              const ov = (minD - dist) * 0.5;
+              a.x -= nx * ov; a.y -= ny * ov;
+              b.x += nx * ov; b.y += ny * ov;
+              const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+              if (rel < 0) {
+                const imp = -0.92 * rel;
+                a.vx -= imp * nx; a.vy -= imp * ny;
+                b.vx += imp * nx; b.vy += imp * ny;
+                if (a.hitCooldown <= 0 && b.hitCooldown <= 0) {
+                  a.hitCooldown = b.hitCooldown = 0.34;
+                  addRipple((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, palette()[a.pIdx], 32);
+                  playChime(a.pIdx + b.pIdx, 0.35 + Math.min(1, Math.abs(rel) / 180) * 0.5);
+                }
+              }
+            }
+          }
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += (rp.maxRadius - rp.r) * Math.min(1, dt * 6.5) + dt * 16;
+          rp.life -= dt * 1.4;
+          if (rp.life <= 0) ripples.splice(i, 1);
+        }
+      }
+
+      function draw() {
+        const pal = palette();
+        const grad = ctx.createLinearGradient(0, 0, 1, height);
+        if (isNight) {
+          grad.addColorStop(0, '#0E1422');
+          grad.addColorStop(1, '#182235');
+        } else {
+          grad.addColorStop(0, '#FCF8F2');
+          grad.addColorStop(0.55, '#F6EFE6');
+          grad.addColorStop(1, '#EDF3EE');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle stationery dot grid
+        ctx.fillStyle = isNight ? 'rgba(148, 163, 184, 0.08)' : 'rgba(55, 51, 46, 0.065)';
+        for (let x = 18; x < width; x += 32) {
+          for (let y = 18; y < height; y += 32) {
+            ctx.beginPath();
+            ctx.arc(x, y, 1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Ambient twinkling motes
+        for (const d of dusts) {
+          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * d.speed + d.phase));
+          ctx.fillStyle = isNight
+            ? `rgba(240, 226, 196, ${alpha * 0.42})`
+            : `rgba(217, 173, 118, ${alpha * 0.34})`;
+          ctx.beginPath();
+          ctx.arc(d.rx * width, d.ry * height, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Sound ripples
+        for (const rp of ripples) {
+          ctx.strokeStyle = hexToRgba(rp.color, Math.max(0, rp.life * 0.55));
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Gravity wells
+        for (const w of wells) {
+          const p = 1 + Math.sin(w.pulse) * 0.07;
+          ctx.save();
+          ctx.setLineDash([5, 7]);
+          ctx.strokeStyle = isNight ? 'rgba(180, 198, 224, 0.22)' : 'rgba(111, 146, 123, 0.3)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, RESONANT_RADIUS, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          const halo = ctx.createRadialGradient(w.x, w.y, 4, w.x, w.y, 48 * p);
+          halo.addColorStop(0, isNight ? 'rgba(240, 208, 149, 0.34)' : 'rgba(232, 201, 155, 0.55)');
+          halo.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, 48 * p, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = isNight ? '#1E2738' : '#FFFDF9';
+          ctx.strokeStyle = isNight ? '#F0D095' : '#E3BC84';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, 13 * p, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isNight ? '#F0D095' : '#D98C6C';
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Trails
+        ctx.lineCap = 'round';
+        for (const orb of orbs) {
+          const color = pal[orb.pIdx];
+          for (let i = 1; i < orb.trail.length; i++) {
+            const p0 = orb.trail[i - 1], p1 = orb.trail[i];
+            const t = i / orb.trail.length;
+            ctx.strokeStyle = hexToRgba(color, t * (isNight ? 0.65 : 0.42));
+            ctx.lineWidth = Math.max(1, orb.r * 1.15 * t);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+
+        // Orbs
+        for (const orb of orbs) {
+          const color = pal[orb.pIdx];
+          const glow = ctx.createRadialGradient(orb.x, orb.y, orb.r * 0.2, orb.x, orb.y, orb.r * 3);
+          glow.addColorStop(0, hexToRgba(color, isNight ? 0.5 : 0.28));
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, orb.r * 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.68)';
+          ctx.beginPath();
+          ctx.arc(orb.x - orb.r * 0.28, orb.y - orb.r * 0.28, Math.max(1.2, orb.r * 0.28), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Slingshot trajectory preview
+        if (drag.active && mode === 'launch') {
+          const dx = drag.startX - drag.curX;
+          const dy = drag.startY - drag.curY;
+          const dist = Math.hypot(dx, dy);
+          const aimColor = isNight ? 'rgba(226, 232, 240, 0.72)' : 'rgba(55, 51, 46, 0.55)';
+
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = aimColor;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(drag.curX, drag.curY);
+          ctx.lineTo(drag.startX, drag.startY);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = pal[colorIdx % pal.length];
+          ctx.beginPath();
+          ctx.arc(drag.startX, drag.startY, 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (dist >= 8) {
+            const c = clampSpeed(dx * 3.2, dy * 3.2);
+            let px = drag.startX, py = drag.startY, pvx = c.vx, pvy = c.vy;
+            for (let i = 0; i < 8; i++) {
+              const { ax, ay } = computeAccel(px, py);
+              pvx += ax * 0.045;
+              pvy += ay * 0.045;
+              px += pvx * 0.045;
+              py += pvy * 0.045;
+              ctx.fillStyle = hexToRgba(pal[colorIdx % pal.length], 0.85 - i * 0.09);
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(1.8, 3.6 - i * 0.28), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const pw = width, ph = height;
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (!initialized) {
+          initialized = true;
+          initDusts();
+          seedSystem();
+        } else if (pw > 0 && ph > 0) {
+          const sx = width / pw, sy = height / ph;
+          wells.forEach((w) => { w.x *= sx; w.y *= sy; });
+          orbs.forEach((o) => {
+            o.x = Math.max(o.r, Math.min(width - o.r, o.x * sx));
+            o.y = Math.max(o.r, Math.min(height - o.r, o.y * sy));
+            o.trail.forEach((p) => { p.x *= sx; p.y *= sy; });
+          });
+        }
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - lastFrame) / 1000));
+        lastFrame = now;
+        step(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      new ResizeObserver(resize).observe(canvas);
+      resize();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
