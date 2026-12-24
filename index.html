@@ -27,6 +27,7 @@
       <nav class="site-nav" aria-label="主导航">
         <a class="nav-link" href="#gallery">作品展厅</a>
         <a class="nav-link" href="#about">关于小屋</a>
+        <a class="nav-link" href="#guestbook">留言本</a>
       </nav>
     </div>
   </header>
@@ -92,6 +93,25 @@
           <a class="github-link" id="githubLink" target="_blank" rel="noopener noreferrer" hidden>
             查看 GitHub 仓库 →
           </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="container guestbook-section" id="guestbook" aria-labelledby="guestbookTitle">
+      <div class="guestbook-card">
+        <div class="guestbook-header">
+          <span class="guestbook-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            GUESTBOOK · 访客留言
+          </span>
+          <h2 class="guestbook-title" id="guestbookTitle">小屋留言本</h2>
+          <p class="guestbook-desc">
+            路过这里的话，欢迎留下一句话、灵感碎片，或者点播想看的新 AI 小玩具。
+            <span class="guestbook-tip">（支持使用 GitHub 账号登录留言与点赞）</span>
+          </p>
+        </div>
+        <div id="giscus-container" class="giscus-container">
+          <div class="giscus-loading" id="giscus-loading">正在打开留言本…</div>
         </div>
       </div>
     </section>

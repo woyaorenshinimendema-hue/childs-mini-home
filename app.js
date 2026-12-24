@@ -655,6 +655,70 @@
     renderWorks();
   });
 
+  function initGuestbook() {
+    const container = document.getElementById('giscus-container');
+    const loadingEl = document.getElementById('giscus-loading');
+    if (!container) return;
+
+    const giscusCfg = DATA.giscus || {};
+    const repoId = String(giscusCfg.repoId || '').trim();
+    const categoryId = String(giscusCfg.categoryId || '').trim();
+    const isUnconfigured =
+      !giscusCfg.repo ||
+      !repoId ||
+      !categoryId ||
+      repoId.includes('填入') ||
+      categoryId.includes('填入');
+
+    if (isUnconfigured) {
+      container.innerHTML =
+        '<div class="giscus-placeholder">' +
+        '留言本已就位，还差最后一步配置：<br />' +
+        '请在 GitHub 仓库开启 <code>Discussions</code>，前往 ' +
+        '<a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer">giscus.app</a> ' +
+        '获取 <code>repoId</code> 和 <code>categoryId</code>，填入 <code>data/works.js</code> 的 ' +
+        '<code>giscus</code> 配置后即可启用。' +
+        '</div>';
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', String(giscusCfg.repo));
+    script.setAttribute('data-repo-id', repoId);
+    script.setAttribute('data-category', String(giscusCfg.category || 'General'));
+    script.setAttribute('data-category-id', categoryId);
+    script.setAttribute('data-mapping', String(giscusCfg.mapping || 'specific'));
+    script.setAttribute('data-term', String(giscusCfg.term || '小屋留言本'));
+    script.setAttribute('data-strict', String(giscusCfg.strict ?? '0'));
+    script.setAttribute('data-reactions-enabled', String(giscusCfg.reactionsEnabled ?? '1'));
+    script.setAttribute('data-emit-metadata', String(giscusCfg.emitMetadata ?? '0'));
+    script.setAttribute('data-input-position', String(giscusCfg.inputPosition || 'top'));
+    script.setAttribute('data-theme', String(giscusCfg.theme || 'light'));
+    script.setAttribute('data-lang', String(giscusCfg.lang || 'zh-CN'));
+    script.setAttribute('data-loading', String(giscusCfg.loading || 'lazy'));
+
+    function onGiscusMessage(event) {
+      if (event.origin === 'https://giscus.app' && loadingEl) {
+        loadingEl.remove();
+        window.removeEventListener('message', onGiscusMessage);
+      }
+    }
+
+    script.onerror = function () {
+      window.removeEventListener('message', onGiscusMessage);
+      if (loadingEl) {
+        loadingEl.textContent = '留言本暂时加载失败，请检查网络或稍后刷新重试。';
+      }
+    };
+
+    window.addEventListener('message', onGiscusMessage);
+    container.appendChild(script);
+  }
+
   renderStatsAndFilters();
   renderWorks();
+  initGuestbook();
 })();

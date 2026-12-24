@@ -41,6 +41,23 @@ window.MINI_HOME_DATA = {
     githubUrl: "https://github.com/woyaorenshinimendema-hue/childs-mini-home"
   },
 
+  // 小屋留言本（Giscus）配置：开启仓库 Discussions 后前往 https://giscus.app/zh-CN 获取 repoId 和 categoryId 填入即可启用
+  giscus: {
+    repo: "woyaorenshinimendema-hue/childs-mini-home",
+    repoId: "R_kgDOWgMuVA",
+    category: "General",
+    categoryId: "DIC_kwDOWgMuVM4DORMA",
+    mapping: "specific",
+    term: "小屋留言本",
+    strict: "0",
+    reactionsEnabled: "1",
+    emitMetadata: "0",
+    inputPosition: "top",
+    theme: "light",
+    lang: "zh-CN",
+    loading: "lazy"
+  },
+
   works: [
     {
       id: "gravity-chimes",

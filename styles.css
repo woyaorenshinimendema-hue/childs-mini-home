@@ -541,7 +541,7 @@ button {
 
 /* About & Footer */
 .about-section {
-  padding-bottom: 48px;
+  padding-bottom: 26px;
 }
 
 .about-card {
@@ -603,6 +603,113 @@ button {
 }
 
 .github-link:hover { opacity: 0.85; }
+
+/* Guestbook (Giscus) */
+.guestbook-section {
+  padding-bottom: 48px;
+  scroll-margin-top: 84px;
+}
+
+.guestbook-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 34px 38px;
+  box-shadow: var(--shadow-sm);
+}
+
+.guestbook-header {
+  margin-bottom: 22px;
+}
+
+.guestbook-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--sage);
+  background: var(--sage-soft);
+  border: 1px solid rgba(111, 146, 123, 0.2);
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 12px;
+}
+
+.guestbook-badge .badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--sage);
+}
+
+.guestbook-title {
+  margin: 0 0 8px;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.guestbook-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.guestbook-tip {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.giscus-container {
+  min-height: 160px;
+  padding-top: 4px;
+}
+
+.giscus-loading,
+.giscus-placeholder {
+  text-align: center;
+  padding: 34px 22px;
+  border-radius: 18px;
+  background: var(--bg);
+  border: 1px dashed rgba(111, 146, 123, 0.36);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.giscus-loading {
+  animation: giscusPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes giscusPulse {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 0.56; }
+}
+
+.giscus-placeholder code {
+  background: var(--sage-soft);
+  color: #456852;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+
+.giscus-placeholder a {
+  color: var(--sage);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giscus-loading {
+    animation: none;
+  }
+}
 
 .site-footer {
   padding: 18px 0 96px;
@@ -954,6 +1061,7 @@ button {
   .search-wrap { flex: 1 1 100%; }
   .about-card { padding: 22px; }
   .about-meta { align-items: flex-start; }
+  .guestbook-card { padding: 24px 20px; border-radius: 20px; }
   .modal-backdrop { padding: 10px; }
   .modal-dialog { max-height: 94vh; border-radius: 20px; }
   .modal-header { padding: 14px 16px; }
