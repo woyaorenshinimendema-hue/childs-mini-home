@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="components/u208-dock.css" />
 </head>
 <body>
   <header class="site-header">
@@ -100,6 +101,12 @@
     <div class="container" id="footerCopy">© 2026 child’s MINI home · Made gently with AI</div>
   </footer>
 
+  <!-- Lucian UX/UI Prompt #208 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#208 -->
+  <div class="ux u208" id="miniHomeDock">
+    <div class="u208-dk" role="toolbar" aria-label="快捷程序坞"></div>
+    <div class="u208-tip" aria-hidden="true"></div>
+  </div>
+
   <!-- Detail Modal -->
   <div class="modal-backdrop" id="workModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal-dialog">
@@ -116,5 +123,6 @@
 
   <script src="data/works.js"></script>
   <script src="app.js"></script>
+  <script src="components/u208-dock.js"></script>
 </body>
 </html>

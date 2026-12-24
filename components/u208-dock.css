@@ -1,0 +1,242 @@
+/* Lucian UX/UI Prompt #208 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#208 */
+
+/* 浅色主题（默认，映射到 child’s MINI home 现有 CSS 变量） */
+.u208 {
+  color-scheme: light;
+  --ux-page: var(--bg, #FAF6F0);
+  --ux-surface: var(--surface, #FFFDF9);
+  --ux-surface-2: var(--surface-soft, #F4EFE6);
+  --ux-surface-3: var(--border, #EAE1D4);
+  --ux-ink: var(--ink, #37332E);
+  --ux-ink-2: var(--ink-soft, #6F675E);
+  --ux-ink-3: var(--ink-muted, #9E958A);
+  --ux-line: rgba(55, 51, 46, .09);
+  --ux-line-2: rgba(55, 51, 46, .17);
+  --ux-accent: var(--sage, #6F927B);
+  --ux-accent-2: var(--sky, #739BB3);
+  --ux-accent-soft: var(--sage-soft, #ECF3EE);
+  --ux-accent-ink: var(--surface, #FFFDF9);
+  --ux-mint: var(--sage, #6F927B);
+  --ux-warn: var(--apricot, #D48566);
+  --ux-danger: #D93A55;
+  --ux-glass: rgba(255, 253, 249, .72);
+  --ux-glass-line: rgba(234, 225, 212, .92);
+  --ux-shadow: rgba(55, 51, 46, .14);
+  --ux-shadow-strong: rgba(55, 51, 46, .26);
+  --ux-grad: linear-gradient(120deg, #6F927B, #739BB3 55%, #D48566);
+  --ux-tip-bg: rgba(55, 51, 46, .88);
+  --ux-tip-ink: var(--surface, #FFFDF9);
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
+  --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+}
+
+/* 深色主题（跟随系统深色偏好，且未显式指定 light） */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .u208 {
+    color-scheme: dark;
+    --ux-page: #07080D;
+    --ux-surface: #13141C;
+    --ux-surface-2: #1A1B25;
+    --ux-surface-3: #252632;
+    --ux-ink: #F4F0E8;
+    --ux-ink-2: rgba(244, 240, 232, .68);
+    --ux-ink-3: rgba(244, 240, 232, .42);
+    --ux-line: rgba(255, 255, 255, .08);
+    --ux-line-2: rgba(255, 255, 255, .16);
+    --ux-accent: #89C2A1;
+    --ux-accent-2: #8BBFE0;
+    --ux-accent-soft: rgba(137, 194, 161, .18);
+    --ux-accent-ink: #0B0C12;
+    --ux-mint: #7EE8C0;
+    --ux-warn: #F0A283;
+    --ux-danger: #FF7D8C;
+    --ux-glass: rgba(19, 20, 28, .66);
+    --ux-glass-line: rgba(255, 255, 255, .18);
+    --ux-shadow: rgba(0, 0, 0, .45);
+    --ux-shadow-strong: rgba(0, 0, 0, .72);
+    --ux-grad: linear-gradient(120deg, #89C2A1, #8BBFE0 55%, #F0A283);
+    --ux-tip-bg: rgba(244, 240, 232, .94);
+    --ux-tip-ink: #13141C;
+  }
+}
+
+/* 深色主题（显式 data-theme="dark"） */
+:root[data-theme="dark"] .u208 {
+  color-scheme: dark;
+  --ux-page: #07080D;
+  --ux-surface: #13141C;
+  --ux-surface-2: #1A1B25;
+  --ux-surface-3: #252632;
+  --ux-ink: #F4F0E8;
+  --ux-ink-2: rgba(244, 240, 232, .68);
+  --ux-ink-3: rgba(244, 240, 232, .42);
+  --ux-line: rgba(255, 255, 255, .08);
+  --ux-line-2: rgba(255, 255, 255, .16);
+  --ux-accent: #89C2A1;
+  --ux-accent-2: #8BBFE0;
+  --ux-accent-soft: rgba(137, 194, 161, .18);
+  --ux-accent-ink: #0B0C12;
+  --ux-mint: #7EE8C0;
+  --ux-warn: #F0A283;
+  --ux-danger: #FF7D8C;
+  --ux-glass: rgba(19, 20, 28, .66);
+  --ux-glass-line: rgba(255, 255, 255, .18);
+  --ux-shadow: rgba(0, 0, 0, .45);
+  --ux-shadow-strong: rgba(0, 0, 0, .72);
+  --ux-grad: linear-gradient(120deg, #89C2A1, #8BBFE0 55%, #F0A283);
+  --ux-tip-bg: rgba(244, 240, 232, .94);
+  --ux-tip-ink: #13141C;
+}
+
+/* 局部作用域重置（不影响全局） */
+.u208.ux,
+.u208.ux *,
+.u208.ux *::before,
+.u208.ux *::after {
+  box-sizing: border-box;
+}
+
+.u208.ux {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 112px;
+  z-index: 60;
+  pointer-events: none;
+  overflow: visible;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  color: var(--ux-ink);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -.01em;
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+:where(.u208.ux) button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.u208.ux [hidden] {
+  display: none !important;
+}
+
+.u208-dk {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 6px 8px;
+  border-radius: 18px;
+  background: var(--ux-glass);
+  box-shadow: inset 0 0 0 1px var(--ux-glass-line), 0 10px 30px -12px var(--ux-shadow-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  height: 40px;
+  pointer-events: auto;
+  max-width: calc(100vw - 16px);
+}
+
+.u208-a {
+  position: relative;
+  flex: none;
+  width: var(--s, 28px);
+  height: var(--s, 28px);
+  margin-bottom: var(--lift, 0px);
+  padding: 0;
+  border: 0;
+  border-radius: 24%;
+  background: none;
+  cursor: pointer;
+}
+
+.u208-a svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 24%;
+  box-shadow: 0 4px 10px -4px var(--ux-shadow-strong);
+}
+
+.u208-a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--ux-accent);
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.u208-a.is-run::after {
+  opacity: 1;
+}
+
+.u208-a.is-hop {
+  animation: u208-hop .9s cubic-bezier(.3, .6, .4, 1) 2;
+}
+
+@keyframes u208-hop {
+  30% { transform: translateY(-22px); }
+  55% { transform: translateY(0); }
+  72% { transform: translateY(-6px); }
+}
+
+.u208-a:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 2px;
+}
+
+.u208-tip {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ux-tip-bg);
+  color: var(--ux-tip-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 0);
+  transition: opacity .15s;
+  box-shadow: 0 6px 18px -6px var(--ux-shadow-strong);
+}
+
+.u208-tip.is-on {
+  opacity: 1;
+}
+
+@media (max-width: 420px) {
+  .u208-dk {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u208.ux,
+  .u208.ux *,
+  .u208.ux *::before,
+  .u208.ux *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .u208-a.is-hop {
+    animation: none;
+  }
+}
