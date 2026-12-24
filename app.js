@@ -656,66 +656,354 @@
   });
 
   function initGuestbook() {
-    const container = document.getElementById('giscus-container');
-    const loadingEl = document.getElementById('giscus-loading');
-    if (!container) return;
+    const form = document.getElementById('guestbookForm');
+    const modePill = document.getElementById('gbModePill');
+    const hpInput = document.getElementById('gbWebsite');
+    const nickInput = document.getElementById('gbNickname');
+    const moodGroup = document.getElementById('gbMoodGroup');
+    const msgInput = document.getElementById('gbMessage');
+    const counterEl = document.getElementById('gbCounter');
+    const statusEl = document.getElementById('gbStatus');
+    const submitBtn = document.getElementById('gbSubmit');
+    const countEl = document.getElementById('gbCount');
+    const refreshBtn = document.getElementById('gbRefresh');
+    const listEl = document.getElementById('gbList');
+    const emptyEl = document.getElementById('gbEmpty');
+    if (!form || !listEl) return;
 
-    const giscusCfg = DATA.giscus || {};
-    const repoId = String(giscusCfg.repoId || '').trim();
-    const categoryId = String(giscusCfg.categoryId || '').trim();
-    const isUnconfigured =
-      !giscusCfg.repo ||
-      !repoId ||
-      !categoryId ||
-      repoId.includes('填入') ||
-      categoryId.includes('填入');
+    const cfg = DATA.guestbook || {};
+    const supabaseUrl = String(cfg.supabaseUrl || '').trim().replace(/\/+$/, '');
+    const supabaseKey = String(cfg.supabaseAnonKey || '').trim();
+    const table = String(cfg.table || 'guestbook_notes').trim();
+    const pageSize = Math.max(1, Math.min(100, Number(cfg.pageSize) || 40));
+    const cooldownMs = Math.max(0, Number(cfg.cooldownSeconds ?? 15)) * 1000;
+    const isCloud = /^https:\/\//i.test(supabaseUrl) && supabaseKey.length > 0;
 
-    if (isUnconfigured) {
-      container.innerHTML =
-        '<div class="giscus-placeholder">' +
-        '留言本已就位，还差最后一步配置：<br />' +
-        '请在 GitHub 仓库开启 <code>Discussions</code>，前往 ' +
-        '<a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer">giscus.app</a> ' +
-        '获取 <code>repoId</code> 和 <code>categoryId</code>，填入 <code>data/works.js</code> 的 ' +
-        '<code>giscus</code> 配置后即可启用。' +
-        '</div>';
-      return;
-    }
+    const LOCAL_NOTES_KEY = 'mini_home_local_notes';
+    const LIKED_KEY = 'mini_home_liked_notes';
+    const LAST_POST_KEY = 'mini_home_last_post_ts';
+    const ALLOWED_MOODS = ['微风', '灵感', '抹茶', '晴空', '暖阳'];
 
-    const script = document.createElement('script');
-    script.src = 'https://giscus.app/client.js';
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.setAttribute('data-repo', String(giscusCfg.repo));
-    script.setAttribute('data-repo-id', repoId);
-    script.setAttribute('data-category', String(giscusCfg.category || 'General'));
-    script.setAttribute('data-category-id', categoryId);
-    script.setAttribute('data-mapping', String(giscusCfg.mapping || 'specific'));
-    script.setAttribute('data-term', String(giscusCfg.term || '小屋留言本'));
-    script.setAttribute('data-strict', String(giscusCfg.strict ?? '0'));
-    script.setAttribute('data-reactions-enabled', String(giscusCfg.reactionsEnabled ?? '1'));
-    script.setAttribute('data-emit-metadata', String(giscusCfg.emitMetadata ?? '0'));
-    script.setAttribute('data-input-position', String(giscusCfg.inputPosition || 'top'));
-    script.setAttribute('data-theme', String(giscusCfg.theme || 'light'));
-    script.setAttribute('data-lang', String(giscusCfg.lang || 'zh-CN'));
-    script.setAttribute('data-loading', String(giscusCfg.loading || 'lazy'));
+    let activeMood = '微风';
+    let notes = [];
 
-    function onGiscusMessage(event) {
-      if (event.origin === 'https://giscus.app' && loadingEl) {
-        loadingEl.remove();
-        window.removeEventListener('message', onGiscusMessage);
+    const SEED_NOTES = [
+      {
+        id: 'seed-1',
+        nickname: 'child',
+        mood: '抹茶',
+        message: '欢迎来小屋做客！不用登录，留下一句话或者告诉我你最想看什么新的 AI 小工具吧。',
+        likes: 3,
+        created_at: '2026-12-24T12:00:00.000Z'
+      },
+      {
+        id: 'seed-2',
+        nickname: '路过的旅人',
+        mood: '微风',
+        message: '星尘引力琴的暖昼配色好舒服，顺手贴一张小便签在这里～',
+        likes: 1,
+        created_at: '2026-12-24T14:20:00.000Z'
+      }
+    ];
+
+    function readStorage(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
       }
     }
 
-    script.onerror = function () {
-      window.removeEventListener('message', onGiscusMessage);
-      if (loadingEl) {
-        loadingEl.textContent = '留言本暂时加载失败，请检查网络或稍后刷新重试。';
+    function writeStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(val));
+      } catch {
+        // Ignore storage quota or private-mode failures
       }
-    };
+    }
 
-    window.addEventListener('message', onGiscusMessage);
-    container.appendChild(script);
+    function getLikedSet() {
+      const arr = readStorage(LIKED_KEY, []);
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    }
+
+    function saveLikedId(id) {
+      const set = getLikedSet();
+      set.add(String(id));
+      writeStorage(LIKED_KEY, Array.from(set));
+    }
+
+    function setStatus(text, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = text || '';
+      statusEl.className = 'gb-status' + (kind ? ` is-${kind}` : '');
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}.${m}.${day} ${hh}:${mm}`;
+    }
+
+    function cloudHeaders(extra) {
+      return Object.assign(
+        {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          'Content-Type': 'application/json'
+        },
+        extra || {}
+      );
+    }
+
+    function updateCounter() {
+      if (!counterEl || !msgInput) return;
+      counterEl.textContent = `${msgInput.value.length} / 300`;
+    }
+
+    function renderNotes() {
+      listEl.innerHTML = '';
+      if (countEl) countEl.textContent = `共 ${notes.length} 张便签`;
+      if (emptyEl) emptyEl.hidden = notes.length > 0;
+
+      const likedSet = getLikedSet();
+
+      notes.forEach((note) => {
+        const card = document.createElement('article');
+        const safeMood = ALLOWED_MOODS.includes(note.mood) ? note.mood : '微风';
+        card.className = 'gb-note';
+        card.setAttribute('data-mood', safeMood);
+
+        const head = document.createElement('div');
+        head.className = 'gb-note-head';
+
+        const author = document.createElement('div');
+        author.className = 'gb-note-author';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'gb-note-name';
+        nameEl.textContent = note.nickname || '路过的旅人';
+
+        const moodEl = document.createElement('span');
+        moodEl.className = 'gb-note-mood';
+        moodEl.textContent = safeMood;
+
+        author.append(nameEl, moodEl);
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'gb-note-time';
+        timeEl.textContent = formatTime(note.created_at);
+
+        head.append(author, timeEl);
+
+        const body = document.createElement('p');
+        body.className = 'gb-note-body';
+        body.textContent = note.message || '';
+
+        const foot = document.createElement('div');
+        foot.className = 'gb-note-foot';
+
+        const likeBtn = document.createElement('button');
+        const idStr = String(note.id);
+        const alreadyLiked = likedSet.has(idStr);
+        likeBtn.type = 'button';
+        likeBtn.className = 'gb-like-btn' + (alreadyLiked ? ' is-liked' : '');
+        likeBtn.disabled = alreadyLiked;
+        likeBtn.setAttribute('aria-label', alreadyLiked ? `已点赞，当前 ${note.likes || 0}` : `给这条留言点赞，当前 ${note.likes || 0}`);
+
+        const heart = document.createElement('span');
+        heart.setAttribute('aria-hidden', 'true');
+        heart.textContent = alreadyLiked ? '♥' : '♡';
+
+        const num = document.createElement('span');
+        num.textContent = String(Math.max(0, Number(note.likes) || 0));
+
+        likeBtn.append(heart, num);
+        likeBtn.addEventListener('click', () => handleLike(note, likeBtn, heart, num));
+
+        foot.appendChild(likeBtn);
+        card.append(head, body, foot);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadNotes() {
+      if (isCloud) {
+        try {
+          const url = `${supabaseUrl}/rest/v1/${encodeURIComponent(table)}?select=id,nickname,mood,message,likes,created_at&approved=eq.true&order=created_at.desc&limit=${pageSize}`;
+          const res = await fetch(url, { headers: cloudHeaders() });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = await res.json();
+          notes = Array.isArray(rows) ? rows : [];
+          renderNotes();
+        } catch {
+          setStatus('云端留言暂时加载失败，请稍后点「刷新」重试。', 'err');
+        }
+        return;
+      }
+
+      const saved = readStorage(LOCAL_NOTES_KEY, null);
+      if (Array.isArray(saved) && saved.length > 0) {
+        notes = saved;
+      } else {
+        notes = SEED_NOTES.map((item) => Object.assign({}, item));
+        writeStorage(LOCAL_NOTES_KEY, notes);
+      }
+      renderNotes();
+    }
+
+    async function handleLike(note, btn, heart, num) {
+      const idStr = String(note.id);
+      if (getLikedSet().has(idStr)) return;
+
+      btn.disabled = true;
+      if (isCloud) {
+        try {
+          const rpcUrl = `${supabaseUrl}/rest/v1/rpc/increment_note_likes`;
+          const res = await fetch(rpcUrl, {
+            method: 'POST',
+            headers: cloudHeaders(),
+            body: JSON.stringify({ note_id: note.id })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const updatedLikes = await res.json();
+          note.likes = typeof updatedLikes === 'number' ? updatedLikes : (Number(note.likes) || 0) + 1;
+        } catch {
+          btn.disabled = false;
+          setStatus('点赞没送出去，请稍后再试一次。', 'err');
+          return;
+        }
+      } else {
+        note.likes = (Number(note.likes) || 0) + 1;
+        writeStorage(LOCAL_NOTES_KEY, notes);
+      }
+
+      saveLikedId(idStr);
+      heart.textContent = '♥';
+      num.textContent = String(note.likes);
+      btn.classList.add('is-liked');
+      btn.setAttribute('aria-label', `已点赞，当前 ${note.likes}`);
+    }
+
+    if (modePill) {
+      if (isCloud) {
+        modePill.textContent = '免登录 · 云端同步中';
+        modePill.classList.add('is-cloud');
+      } else {
+        modePill.textContent = '本地预览模式 · 配置 Supabase 后全网可见';
+        modePill.classList.remove('is-cloud');
+      }
+    }
+
+    if (moodGroup) {
+      const moodBtns = moodGroup.querySelectorAll('.gb-mood-btn');
+      moodBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-mood') || '微风';
+          activeMood = ALLOWED_MOODS.includes(next) ? next : '微风';
+          moodBtns.forEach((b) => {
+            const selected = b === btn;
+            b.classList.toggle('active', selected);
+            b.setAttribute('aria-checked', String(selected));
+          });
+        });
+      });
+    }
+
+    if (msgInput) msgInput.addEventListener('input', updateCounter);
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', async () => {
+        setStatus('正在刷新留言墙…', '');
+        await loadNotes();
+        setStatus('已刷新到最新状态。', 'ok');
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (hpInput && hpInput.value.trim()) {
+        // Silent honeypot success for bots
+        msgInput.value = '';
+        updateCounter();
+        setStatus('已经贴上留言墙啦～', 'ok');
+        return;
+      }
+
+      const message = (msgInput ? msgInput.value : '').trim();
+      if (!message) {
+        setStatus('先写一句话再贴上去吧。', 'err');
+        if (msgInput) msgInput.focus();
+        return;
+      }
+      if (message.length > 300) {
+        setStatus('留言请保持在 300 字以内哦。', 'err');
+        return;
+      }
+
+      const nowTs = Date.now();
+      const lastTs = Number(readStorage(LAST_POST_KEY, 0)) || 0;
+      if (cooldownMs > 0 && nowTs - lastTs < cooldownMs) {
+        const waitSec = Math.ceil((cooldownMs - (nowTs - lastTs)) / 1000);
+        setStatus(`刚贴过一张便签，休息 ${waitSec} 秒再发吧～`, 'err');
+        return;
+      }
+
+      const rawNick = (nickInput ? nickInput.value : '').trim();
+      const nickname = (rawNick || '路过的旅人').slice(0, 24);
+      const mood = ALLOWED_MOODS.includes(activeMood) ? activeMood : '微风';
+
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus('正在贴上留言…', '');
+
+      try {
+        let created;
+        if (isCloud) {
+          const postUrl = `${supabaseUrl}/rest/v1/${encodeURIComponent(table)}`;
+          const res = await fetch(postUrl, {
+            method: 'POST',
+            headers: cloudHeaders({ Prefer: 'return=representation' }),
+            body: JSON.stringify({ nickname, mood, message })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const inserted = await res.json();
+          created = Array.isArray(inserted) && inserted[0]
+            ? inserted[0]
+            : { id: `tmp-${nowTs}`, nickname, mood, message, likes: 0, created_at: new Date(nowTs).toISOString() };
+        } else {
+          created = {
+            id: `local-${nowTs}`,
+            nickname,
+            mood,
+            message,
+            likes: 0,
+            created_at: new Date(nowTs).toISOString()
+          };
+        }
+
+        notes.unshift(created);
+        if (!isCloud) writeStorage(LOCAL_NOTES_KEY, notes);
+        writeStorage(LAST_POST_KEY, nowTs);
+        renderNotes();
+
+        if (msgInput) msgInput.value = '';
+        updateCounter();
+        setStatus(isCloud ? '已经贴上留言墙，大家都能看到啦～' : '已保存在当前浏览器预览墙，填入 Supabase 配置后即可全网同步。', 'ok');
+      } catch {
+        setStatus('留言没有发出去，请检查网络或稍后重试。', 'err');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    updateCounter();
+    loadNotes();
   }
 
   renderStatsAndFilters();

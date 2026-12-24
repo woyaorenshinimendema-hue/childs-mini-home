@@ -41,21 +41,15 @@ window.MINI_HOME_DATA = {
     githubUrl: "https://github.com/woyaorenshinimendema-hue/childs-mini-home"
   },
 
-  // 小屋留言本（Giscus）配置：开启仓库 Discussions 后前往 https://giscus.app/zh-CN 获取 repoId 和 categoryId 填入即可启用
-  giscus: {
-    repo: "woyaorenshinimendema-hue/childs-mini-home",
-    repoId: "R_kgDOWgMuVA",
-    category: "General",
-    categoryId: "DIC_kwDOWgMuVM4DORMA",
-    mapping: "specific",
-    term: "小屋留言本",
-    strict: "0",
-    reactionsEnabled: "1",
-    emitMetadata: "0",
-    inputPosition: "top",
-    theme: "light",
-    lang: "zh-CN",
-    loading: "lazy"
+  // 小屋免登录留言本配置（Supabase）
+  // 在 https://supabase.com 创建免费项目并执行 supabase-setup.sql 后，填入 url 和 anonKey 即可全网同步；
+  // 未填写时自动启用「本地预览模式」（留言保存在当前浏览器），方便先体验样式与交互。
+  guestbook: {
+    supabaseUrl: "https://ladnqbpzeehzaltiwacu.supabase.co",
+    supabaseAnonKey: "sb_publishable_vJrwciRcAJxpCEeFxX5oSg_Nq5mUNwr",
+    table: "guestbook_notes",
+    pageSize: 40,
+    cooldownSeconds: 15
   },
 
   works: [

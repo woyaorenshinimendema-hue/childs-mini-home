@@ -100,19 +100,60 @@
     <section class="container guestbook-section" id="guestbook" aria-labelledby="guestbookTitle">
       <div class="guestbook-card">
         <div class="guestbook-header">
-          <span class="guestbook-badge">
-            <span class="badge-dot" aria-hidden="true"></span>
-            GUESTBOOK · 访客留言
-          </span>
+          <div class="guestbook-top-row">
+            <span class="guestbook-badge">
+              <span class="badge-dot" aria-hidden="true"></span>
+              GUESTBOOK · 访客留言
+            </span>
+            <span class="gb-mode-pill" id="gbModePill">本地预览模式</span>
+          </div>
           <h2 class="guestbook-title" id="guestbookTitle">小屋留言本</h2>
           <p class="guestbook-desc">
-            路过这里的话，欢迎留下一句话、灵感碎片，或者点播想看的新 AI 小玩具。
-            <span class="guestbook-tip">（支持使用 GitHub 账号登录留言与点赞）</span>
+            路过这里的话，不需要登录，填个昵称就能留下一句话、灵感碎片，或者点播想看的新 AI 小玩具。
           </p>
         </div>
-        <div id="giscus-container" class="giscus-container">
-          <div class="giscus-loading" id="giscus-loading">正在打开留言本…</div>
+
+        <form class="gb-form" id="guestbookForm" novalidate>
+          <input id="gbWebsite" class="gb-hp" type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" />
+          <div class="gb-form-row">
+            <input id="gbNickname" class="gb-input" type="text" maxlength="24" placeholder="你的昵称（留空默认「路过的旅人」）" aria-label="你的昵称" />
+            <div class="gb-mood-group" id="gbMoodGroup" role="radiogroup" aria-label="选择心情标签">
+              <button type="button" class="gb-mood-btn active" role="radio" aria-checked="true" data-mood="微风">
+                <span class="gb-mood-dot" aria-hidden="true"></span>微风
+              </button>
+              <button type="button" class="gb-mood-btn" role="radio" aria-checked="false" data-mood="灵感">
+                <span class="gb-mood-dot" aria-hidden="true"></span>灵感
+              </button>
+              <button type="button" class="gb-mood-btn" role="radio" aria-checked="false" data-mood="抹茶">
+                <span class="gb-mood-dot" aria-hidden="true"></span>抹茶
+              </button>
+              <button type="button" class="gb-mood-btn" role="radio" aria-checked="false" data-mood="晴空">
+                <span class="gb-mood-dot" aria-hidden="true"></span>晴空
+              </button>
+              <button type="button" class="gb-mood-btn" role="radio" aria-checked="false" data-mood="暖阳">
+                <span class="gb-mood-dot" aria-hidden="true"></span>暖阳
+              </button>
+            </div>
+          </div>
+
+          <textarea id="gbMessage" class="gb-textarea" rows="3" maxlength="300" placeholder="写下一句想说的话、留个脚印，或点播想看的新玩具…" aria-label="留言内容" required></textarea>
+
+          <div class="gb-form-foot">
+            <div class="gb-foot-left">
+              <span class="gb-counter" id="gbCounter">0 / 300</span>
+              <span class="gb-status" id="gbStatus" role="status" aria-live="polite"></span>
+            </div>
+            <button type="submit" class="gb-submit" id="gbSubmit">贴上留言</button>
+          </div>
+        </form>
+
+        <div class="gb-wall-bar">
+          <span class="gb-count" id="gbCount">共 0 张便签</span>
+          <button type="button" class="gb-refresh" id="gbRefresh">刷新</button>
         </div>
+
+        <div class="gb-list" id="gbList"></div>
+        <div class="gb-empty" id="gbEmpty" hidden>还没有留言，来贴上第一张小便签吧。</div>
       </div>
     </section>
   </main>

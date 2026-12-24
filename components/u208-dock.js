@@ -196,6 +196,19 @@
     action: function () { scrollToSection('about'); }
   });
 
+  items.push({
+    name: '留言本',
+    aria: '留言本 · 写下一句留言',
+    group: 'nav',
+    icon: [
+      '#F2C6B0',
+      '#D48566',
+      '<rect x="9" y="11" width="28" height="24" rx="5" fill="#FFFDF9" fill-opacity=".96"/>' +
+      '<path d="M15 19h16M15 24h16M15 29h9" stroke="#D48566" stroke-width="2.1" stroke-linecap="round"/>'
+    ],
+    action: function () { scrollToSection('guestbook'); }
+  });
+
   var BASE = 28;
   var MAX = 54;
   var SPREAD = 58;
