@@ -173,15 +173,12 @@ button {
 
 .hero-portrait {
   position: absolute;
-  right: 18px;
-  bottom: 0;
-  width: 224px;
+  right: 28px;
+  bottom: 8px;
+  width: 208px;
   height: auto;
   pointer-events: none;
   user-select: none;
-  mix-blend-mode: multiply;
-  -webkit-mask-image: radial-gradient(ellipse 84% 88% at 50% 54%, #000 58%, transparent 100%);
-  mask-image: radial-gradient(ellipse 84% 88% at 50% 54%, #000 58%, transparent 100%);
 }
 
 .hero-eyebrow {
