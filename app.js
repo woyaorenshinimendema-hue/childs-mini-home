@@ -170,7 +170,8 @@
       });
       const arrow = document.createElement('span');
       arrow.className = 'card-arrow';
-      arrow.textContent = `${meta.cta} →`;
+      const ctaLabel = work.layout === 'polaroid' ? '翻看相册' : meta.cta;
+      arrow.textContent = `${ctaLabel} →`;
       footer.append(tagsWrap, arrow);
 
       body.append(head, summary, footer);
@@ -239,7 +240,114 @@
     return frag;
   }
 
+  function buildPolaroidContent(work) {
+    const frag = document.createDocumentFragment();
+    const gallery = Array.isArray(work.gallery) && work.gallery.length > 0
+      ? work.gallery
+      : [{ src: work.cover, caption: work.title, date: work.date || '' }];
+
+    let idx = 0;
+
+    const stage = document.createElement('div');
+    stage.className = 'polaroid-stage';
+
+    const frame = document.createElement('figure');
+    frame.className = 'polaroid-frame';
+
+    const photoWrap = document.createElement('div');
+    photoWrap.className = 'polaroid-photo-wrap';
+    const mainImg = document.createElement('img');
+    mainImg.src = gallery[0].src;
+    mainImg.alt = gallery[0].caption || work.title;
+    photoWrap.appendChild(mainImg);
+
+    const chin = document.createElement('figcaption');
+    chin.className = 'polaroid-chin';
+    const capText = document.createElement('span');
+    capText.className = 'polaroid-caption';
+    capText.textContent = gallery[0].caption || '';
+    const capMeta = document.createElement('span');
+    capMeta.className = 'polaroid-meta';
+    capMeta.textContent = `${gallery[0].date || work.date || ''} · 1 / ${gallery.length}`.trim();
+    chin.append(capText, capMeta);
+
+    frame.append(photoWrap, chin);
+
+    let tileBtns = [];
+
+    function setSlide(nextIdx) {
+      idx = (nextIdx + gallery.length) % gallery.length;
+      const item = gallery[idx];
+      mainImg.src = item.src;
+      mainImg.alt = item.caption || work.title;
+      capText.textContent = item.caption || '';
+      const dateStr = item.date || work.date || '';
+      capMeta.textContent = dateStr ? `${dateStr} · ${idx + 1} / ${gallery.length}` : `${idx + 1} / ${gallery.length}`;
+      tileBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+
+    if (gallery.length > 1) {
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'gallery-nav gallery-prev';
+      prevBtn.setAttribute('aria-label', '上一张照片');
+      prevBtn.textContent = '‹';
+      prevBtn.addEventListener('click', () => setSlide(idx - 1));
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'gallery-nav gallery-next';
+      nextBtn.setAttribute('aria-label', '下一张照片');
+      nextBtn.textContent = '›';
+      nextBtn.addEventListener('click', () => setSlide(idx + 1));
+
+      stage.append(prevBtn, frame, nextBtn);
+    } else {
+      stage.appendChild(frame);
+    }
+
+    frag.appendChild(stage);
+
+    if (gallery.length > 1) {
+      const grid = document.createElement('div');
+      grid.className = 'polaroid-grid';
+      tileBtns = gallery.map((item, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'polaroid-tile' + (i === 0 ? ' active' : '');
+        btn.setAttribute('aria-label', `查看照片 ${i + 1}：${item.caption || work.title}`);
+
+        const imgWrap = document.createElement('span');
+        imgWrap.className = 'polaroid-tile-photo';
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.caption || `${work.title} ${i + 1}`;
+        img.loading = 'lazy';
+        imgWrap.appendChild(img);
+
+        const label = document.createElement('span');
+        label.className = 'polaroid-tile-caption';
+        label.textContent = item.caption || `照片 ${i + 1}`;
+
+        btn.append(imgWrap, label);
+        btn.addEventListener('click', () => {
+          setSlide(i);
+          stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        grid.appendChild(btn);
+        return btn;
+      });
+      frag.appendChild(grid);
+    }
+
+    frag.appendChild(createNotesCard(work));
+    return frag;
+  }
+
   function buildArticleContent(work) {
+    if (work.layout === 'polaroid') {
+      return buildPolaroidContent(work);
+    }
     const frag = document.createDocumentFragment();
     const gallery = Array.isArray(work.gallery) && work.gallery.length > 0
       ? work.gallery
@@ -669,7 +777,25 @@
     const refreshBtn = document.getElementById('gbRefresh');
     const listEl = document.getElementById('gbList');
     const emptyEl = document.getElementById('gbEmpty');
+    const mailboxBtn = document.getElementById('gbMailbox');
+    let mailboxTimer = null;
     if (!form || !listEl) return;
+
+    function raiseMailboxFlag(durationMs) {
+      if (!mailboxBtn) return;
+      mailboxBtn.classList.add('is-sent');
+      clearTimeout(mailboxTimer);
+      mailboxTimer = setTimeout(() => {
+        mailboxBtn.classList.remove('is-sent');
+      }, durationMs);
+    }
+
+    if (mailboxBtn) {
+      mailboxBtn.addEventListener('click', () => {
+        raiseMailboxFlag(1200);
+        if (msgInput) msgInput.focus();
+      });
+    }
 
     const cfg = DATA.guestbook || {};
     const supabaseUrl = String(cfg.supabaseUrl || '').trim().replace(/\/+$/, '');
@@ -994,6 +1120,7 @@
 
         if (msgInput) msgInput.value = '';
         updateCounter();
+        raiseMailboxFlag(1800);
         setStatus(isCloud ? '已经贴上留言墙，大家都能看到啦～' : '已保存在当前浏览器预览墙，填入 Supabase 配置后即可全网同步。', 'ok');
       } catch {
         setStatus('留言没有发出去，请检查网络或稍后重试。', 'err');

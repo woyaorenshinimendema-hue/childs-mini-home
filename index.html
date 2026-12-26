@@ -107,10 +107,61 @@
             </span>
             <span class="gb-mode-pill" id="gbModePill">本地预览模式</span>
           </div>
-          <h2 class="guestbook-title" id="guestbookTitle">小屋留言本</h2>
-          <p class="guestbook-desc">
-            路过这里的话，不需要登录，填个昵称就能留下一句话、灵感碎片，或者点播想看的新 AI 小玩具。
-          </p>
+          <div class="guestbook-head-row">
+            <div class="guestbook-head-copy">
+              <h2 class="guestbook-title" id="guestbookTitle">小屋留言本</h2>
+              <p class="guestbook-desc">
+                路过这里的话，不需要登录，填个昵称就能留下一句话、灵感碎片，或者点播想看的新 AI 小玩具。
+              </p>
+            </div>
+            <button type="button" class="gb-mailbox" id="gbMailbox" title="点我写一封留言" aria-label="红色信箱 · 点击开始写留言">
+              <svg viewBox="0 0 96 108" width="76" height="86" aria-hidden="true">
+                <defs>
+                  <linearGradient id="mbBody" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#DF6258"/>
+                    <stop offset="55%" stop-color="#CB4940"/>
+                    <stop offset="100%" stop-color="#B03A33"/>
+                  </linearGradient>
+                  <linearGradient id="mbDoor" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#C9483F"/>
+                    <stop offset="100%" stop-color="#A6342E"/>
+                  </linearGradient>
+                  <linearGradient id="mbPost" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#C4443B"/>
+                    <stop offset="58%" stop-color="#B13932"/>
+                    <stop offset="100%" stop-color="#922D27"/>
+                  </linearGradient>
+                </defs>
+                <!-- Soft warm shadow on form top edge -->
+                <ellipse cx="51" cy="103" rx="18" ry="3.2" fill="#37332E" fill-opacity="0.1"/>
+                <!-- Vertical red post -->
+                <rect x="46.5" y="54" width="9" height="49" rx="1.5" fill="url(#mbPost)"/>
+                <rect x="52.5" y="54" width="3" height="49" rx="1" fill="#7D241F" fill-opacity="0.28"/>
+                <!-- Main horizontal arch-top mailbox body facing left -->
+                <path d="M26 24 L72 24 C81.5 24 85.5 31.5 85.5 41 L85.5 55 L26 55 Z" fill="url(#mbBody)" stroke="#8F302B" stroke-opacity="0.32" stroke-width="1"/>
+                <!-- Subtle top curve highlight -->
+                <path d="M30 28.5 L71 28.5 C76 28.5 79.5 31.5 80.5 35.5" fill="none" stroke="#F6ABA4" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+                <!-- Left arched front door -->
+                <path d="M12.5 55 L12.5 40 C12.5 30.2 18.6 24 26.2 24 C33.8 24 39.8 30.2 39.8 40 L39.8 55 Z" fill="url(#mbDoor)" stroke="#8F302B" stroke-opacity="0.38" stroke-width="1"/>
+                <path d="M15.6 52.5 L15.6 40.5 C15.6 32.8 20.2 27.5 26.2 27.5 C32.2 27.5 36.8 32.8 36.8 40.5 L36.8 52.5 Z" fill="none" stroke="#E57B72" stroke-opacity="0.38" stroke-width="1"/>
+                <!-- Subtle latch tab on front door -->
+                <rect x="23.2" y="21.5" width="6" height="3.2" rx="1.2" fill="#9E312B"/>
+                <!-- Tiny soft bottom rim -->
+                <rect x="11.5" y="53.6" width="75" height="2.6" rx="1.2" fill="#942C26"/>
+                <!-- Gentle snow dusting along top ridge (soft cream matching UI paper) -->
+                <path d="M22 24.8 C25 19.6 33 21 38 22.8 C43 20.6 51 19.8 56 22.2 C62 19.8 70 20.4 74.5 24.6 C66 25.4 55 25.2 44 25.6 C34 25.2 27 25.8 22 24.8 Z" fill="#FFFDF9"/>
+                <path d="M29 24.4 C37 23.2 48 23.4 61 23.6 C66 23.7 71 24.1 74 24.6" fill="none" stroke="#E8DFD2" stroke-opacity="0.7" stroke-width="0.9" stroke-linecap="round"/>
+                <!-- Iconic side signal flag lever (raises on hover / click / submit) -->
+                <g class="gb-mailbox-flag">
+                  <!-- Pivot bracket -->
+                  <rect x="43" y="42.5" width="9" height="8" rx="2" fill="#A6342E" stroke="#F0948B" stroke-opacity="0.4" stroke-width="0.8"/>
+                  <!-- Lever arm & flag tip -->
+                  <path d="M47.5 46 L72.5 39.5 L75.5 39.5 L77.5 48.5 L72.5 48.5 L71 44 L47.5 48.6 Z" fill="#E35D53" stroke="#8F302B" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
+                  <circle cx="47.5" cy="46.6" r="1.7" fill="#FAD2CE"/>
+                </g>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <form class="gb-form" id="guestbookForm" novalidate>

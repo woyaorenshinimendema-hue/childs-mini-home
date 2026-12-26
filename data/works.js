@@ -82,54 +82,36 @@ window.MINI_HOME_DATA = {
         "内置春樱、抹茶、晴空、暖柿、霜雪五组柔和色盘，也支持随机生成和谐配色。点击任意色块即可复制 HEX 色值，方便做 PPT、海报或写网页时取色。"
     },
     {
-      id: "afternoon-window",
+      id: "polaroid-album",
       type: "article",
+      layout: "polaroid",
       no: "No.03",
-      title: "午后窗台 · AI 视觉小记",
+      title: "拍立得相册 · 光影集",
       date: "2026.12",
-      cover: "assets/art/window-tea.svg",
-      summary: "三帧关于阳光、海边电车与纸飞机的柔和插画示例，附图文手账排版与提示词模板。",
-      tags: ["图文手账", "视觉风格", "示例模板"],
-      aiTools: ["Nano Banana", "Gemini"],
+      cover: "assets/art/polaroid-sx70-cover.jpg",
+      summary: "用宝丽来 SX-70 封存的日常瞬间与光影碎片，点开即可翻看整面拍立得照片墙。",
+      tags: ["拍立得相册", "摄影集", "照片墙"],
+      aiTools: ["Polaroid SX-70", "照片展柜"],
+      // 把你的照片放进 assets/photos/ 文件夹，然后按下面格式增减条目即可
       gallery: [
         {
           src: "assets/art/window-tea.svg",
-          caption: "01 · 窗台上的抹茶与浮尘 — 暖米白与鼠尾草绿的午后光影"
+          caption: "示例相纸 01 · 午后窗台的光影（替换为你的照片）",
+          date: "2026.12"
         },
         {
           src: "assets/art/rainy-tram.svg",
-          caption: "02 · 雨后的海岸电车 — 雾蓝天空与窗格里微弱的暖灯"
+          caption: "示例相纸 02 · 雨后的海岸电车（替换为你的照片）",
+          date: "2026.12"
         },
         {
           src: "assets/art/sea-plane.svg",
-          caption: "03 · 落日海面的纸飞机 — 杏色晚霞与安静延伸的海平线"
+          caption: "示例相纸 03 · 落日海面的纸飞机（替换为你的照片）",
+          date: "2026.12"
         }
       ],
-      paragraphs: [
-        "这组图文是为你预留的「图文手账」示例模板，先用三幅与整站色调一致的原创 SVG 风景插画撑起展柜，方便你直接感受翻页画廊与文字排版的呼吸感。",
-        "之后你用 AI 生成新的海报、插画、摄影风图片或实验可视化时，只需要把压缩后的图片（推荐 WebP 或 JPG）放进 assets/ 目录，再把 data/works.js 里的 gallery 图片路径替换掉即可。",
-        "在正文下面还可以留一小块「Prompt 灵感卡片」，记录当时是怎么描述光线、构图和材质的，既方便自己复盘，也让来访的人看到作品背后的有趣过程。"
-      ],
-      prompt:
-        "Japanese minimalist warm illustration, sunlit wooden windowsill with a ceramic matcha teacup, sheer linen curtains swaying gently, soft cream and sage green palette, dappled leaf shadows, peaceful afternoon mood, clean flat editorial style."
-    },
-    {
-      id: "summer-breeze-film",
-      type: "video",
-      no: "No.04",
-      title: "微风与风铃 · AI 短片展位",
-      date: "2026.12",
-      cover: "assets/art/video-cover.svg",
-      summary: "预留给 AI 短片的 16:9 放映室，内置实时「风铃与夏云」动态演示，支持嵌入 B 站或本地 MP4。",
-      tags: ["AI 短片", "影像实验", "示例模板"],
-      aiTools: ["Veo", "Gemini"],
-      // 填入本地 mp4 路径（例如 "assets/videos/demo.mp4"）或 B站/YouTube 嵌入链接（embedUrl）后会自动替换演示动画
-      videoSrc: "",
-      embedUrl: "",
-      demoScene: "windchime",
-      duration: "00:24",
       notes:
-        "因为 GitHub Pages 免费托管不适合直接塞几十 MB 的大视频，推荐先把做好的 AI 短片传到 B 站或 YouTube，然后把播放器的 iframe 嵌入地址填进 data/works.js 的 embedUrl 字段；如果短片只有几 MB，也可以直接填写 videoSrc 放进仓库里播放。"
+        "把你想展示的照片放进本地 assets/photos/ 文件夹，再打开 data/works.js 替换上面 gallery 里的图片路径、说明和日期，就能随时往这本拍立得相册里添新照片。"
     }
   ]
 };
