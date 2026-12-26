@@ -1,65 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
   <defs>
-    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FAF6F0"/>
-      <stop offset="100%" stop-color="#F2EAE0"/>
+    <linearGradient id="wpBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D7E7F5"/>
+      <stop offset="55%" stop-color="#E7F1FA"/>
+      <stop offset="100%" stop-color="#F5F9FD"/>
     </linearGradient>
-    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#37332E" flood-opacity="0.09"/>
+    <filter id="wpShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2A4566" flood-opacity="0.1"/>
     </filter>
   </defs>
 
-  <rect width="800" height="500" fill="url(#bg2)"/>
+  <rect width="800" height="500" fill="url(#wpBg)"/>
 
-  <!-- Warm abstract background blotches -->
-  <circle cx="150" cy="110" r="130" fill="#E8C99B" fill-opacity="0.22"/>
-  <circle cx="675" cy="400" r="150" fill="#7CA1B8" fill-opacity="0.16"/>
-  <circle cx="620" cy="100" r="95" fill="#D98C6C" fill-opacity="0.14"/>
+  <!-- Soft winter bokeh washes -->
+  <circle cx="145" cy="112" r="126" fill="#FFFFFF" fill-opacity="0.58"/>
+  <circle cx="678" cy="396" r="148" fill="#A9C6E2" fill-opacity="0.28"/>
+  <circle cx="624" cy="100" r="96" fill="#FFFFFF" fill-opacity="0.5"/>
+  <circle cx="170" cy="400" r="44" fill="#FFFFFF" fill-opacity="0.46"/>
 
-  <!-- Back tilted swatch fan card -->
-  <g transform="translate(245 96) rotate(-7)" filter="url(#softShadow)">
-    <rect x="0" y="0" width="210" height="295" rx="16" fill="#FFFDF9" stroke="#EAE1D4" stroke-width="1.5"/>
-    <rect x="18" y="18" width="174" height="175" rx="10" fill="#6F927B" fill-opacity="0.88"/>
-    <rect x="18" y="210" width="108" height="10" rx="5" fill="#37332E" fill-opacity="0.18"/>
-    <rect x="18" y="232" width="142" height="8" rx="4" fill="#37332E" fill-opacity="0.1"/>
-    <rect x="18" y="256" width="66" height="8" rx="4" fill="#6F927B" fill-opacity="0.45"/>
+  <!-- Back tilted swatch card (pine sage) -->
+  <g transform="translate(245 96) rotate(-7)" filter="url(#wpShadow)">
+    <rect x="0" y="0" width="210" height="295" rx="16" fill="#FFFFFF" stroke="#E0ECF7" stroke-width="1.5"/>
+    <rect x="18" y="18" width="174" height="175" rx="10" fill="#7DA3B5" fill-opacity="0.88"/>
+    <rect x="18" y="210" width="108" height="10" rx="5" fill="#243447" fill-opacity="0.18"/>
+    <rect x="18" y="232" width="142" height="8" rx="4" fill="#243447" fill-opacity="0.1"/>
+    <rect x="18" y="256" width="66" height="8" rx="4" fill="#4B7A8C" fill-opacity="0.45"/>
   </g>
 
-  <!-- Right tilted swatch card -->
-  <g transform="translate(415 112) rotate(9)" filter="url(#softShadow)">
-    <rect x="0" y="0" width="205" height="285" rx="16" fill="#FFFDF9" stroke="#EAE1D4" stroke-width="1.5"/>
-    <rect x="18" y="18" width="169" height="168" rx="10" fill="#D98C6C" fill-opacity="0.86"/>
-    <rect x="18" y="204" width="96" height="10" rx="5" fill="#37332E" fill-opacity="0.18"/>
-    <rect x="18" y="226" width="134" height="8" rx="4" fill="#37332E" fill-opacity="0.1"/>
-    <rect x="18" y="250" width="68" height="8" rx="4" fill="#D98C6C" fill-opacity="0.45"/>
+  <!-- Right tilted swatch card (winter mist blue) -->
+  <g transform="translate(415 112) rotate(9)" filter="url(#wpShadow)">
+    <rect x="0" y="0" width="205" height="285" rx="16" fill="#FFFFFF" stroke="#E0ECF7" stroke-width="1.5"/>
+    <rect x="18" y="18" width="169" height="168" rx="10" fill="#9BBAD8" fill-opacity="0.86"/>
+    <rect x="18" y="204" width="96" height="10" rx="5" fill="#243447" fill-opacity="0.18"/>
+    <rect x="18" y="226" width="134" height="8" rx="4" fill="#243447" fill-opacity="0.1"/>
+    <rect x="18" y="250" width="68" height="8" rx="4" fill="#4D79A8" fill-opacity="0.45"/>
   </g>
 
   <!-- Main center stationery card -->
-  <g transform="translate(268 74)" filter="url(#softShadow)">
-    <rect x="0" y="0" width="268" height="348" rx="18" fill="#FFFDF9" stroke="#EAE1D4" stroke-width="1.5"/>
-    <!-- Washi tape accent -->
-    <rect x="96" y="-12" width="76" height="24" rx="3" fill="#E8C99B" fill-opacity="0.78" transform="rotate(-2 134 0)"/>
+  <g transform="translate(268 74)" filter="url(#wpShadow)">
+    <rect x="0" y="0" width="268" height="348" rx="18" fill="#FFFFFF" stroke="#E0ECF7" stroke-width="1.5"/>
+    <!-- Frosted washi tape accent -->
+    <rect x="96" y="-12" width="76" height="24" rx="3" fill="#BBD4EC" fill-opacity="0.72" transform="rotate(-2 134 0)"/>
 
-    <!-- 5 Japanese color strips -->
-    <rect x="22" y="34" width="44" height="156" rx="8" fill="#FAF6F0" stroke="#EAE1D4" stroke-width="1"/>
-    <rect x="70" y="34" width="44" height="156" rx="8" fill="#E8C99B"/>
-    <rect x="118" y="34" width="44" height="156" rx="8" fill="#D98C6C"/>
-    <rect x="166" y="34" width="44" height="156" rx="8" fill="#6F927B"/>
-    <rect x="214" y="34" width="32" height="156" rx="8" fill="#7CA1B8"/>
+    <!-- 5 winter color strips -->
+    <rect x="22" y="34" width="44" height="156" rx="8" fill="#F2F7FC" stroke="#DFEBF5" stroke-width="1"/>
+    <rect x="70" y="34" width="44" height="156" rx="8" fill="#C7DDF0"/>
+    <rect x="118" y="34" width="44" height="156" rx="8" fill="#89AECF"/>
+    <rect x="166" y="34" width="44" height="156" rx="8" fill="#4B7A8C"/>
+    <rect x="214" y="34" width="32" height="156" rx="8" fill="#36557C"/>
 
     <!-- Minimalist typography lines -->
-    <text x="24" y="228" font-family="'Songti SC', Georgia, serif" font-size="18" fill="#37332E" letter-spacing="2">和风色卡</text>
-    <text x="24" y="254" font-family="system-ui, sans-serif" font-size="11.5" fill="#6F675E">「 把季节的颜色存进便签 」</text>
+    <text x="24" y="228" font-family="'Songti SC', Georgia, serif" font-size="18" fill="#243447" letter-spacing="2">冬日色卡</text>
+    <text x="24" y="254" font-family="system-ui, sans-serif" font-size="11.5" fill="#4D6278">「 把落雪的颜色存进便签 」</text>
 
     <!-- Bottom swatch dots + date -->
     <g transform="translate(24 294)">
-      <circle cx="8" cy="0" r="6" fill="#E8C99B"/>
-      <circle cx="26" cy="0" r="6" fill="#D98C6C"/>
-      <circle cx="44" cy="0" r="6" fill="#6F927B"/>
-      <circle cx="62" cy="0" r="6" fill="#7CA1B8"/>
-      <text x="164" y="4" font-family="monospace" font-size="11" fill="#9E958A">2026.12</text>
+      <circle cx="8" cy="0" r="6" fill="#C7DDF0"/>
+      <circle cx="26" cy="0" r="6" fill="#89AECF"/>
+      <circle cx="44" cy="0" r="6" fill="#4B7A8C"/>
+      <circle cx="62" cy="0" r="6" fill="#36557C"/>
+      <text x="164" y="4" font-family="monospace" font-size="11" fill="#7C91A8">2026.12</text>
     </g>
-    <line x1="24" y1="274" x2="244" y2="274" stroke="#EAE1D4" stroke-width="1"/>
-    <text x="24" y="324" font-family="Georgia, serif" font-size="10.5" fill="#9E958A" letter-spacing="1.2">child’s MINI home</text>
+    <line x1="24" y1="274" x2="244" y2="274" stroke="#E0ECF7" stroke-width="1"/>
+    <text x="24" y="324" font-family="Georgia, serif" font-size="10.5" fill="#7C91A8" letter-spacing="1.2">child’s MINI home</text>
   </g>
 </svg>

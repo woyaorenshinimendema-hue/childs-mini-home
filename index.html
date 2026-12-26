@@ -12,11 +12,12 @@
   <link rel="stylesheet" href="components/u208-dock.css" />
 </head>
 <body>
+  <canvas id="winterSnowCanvas" aria-hidden="true"></canvas>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="child’s MINI home 首页">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6F927B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#36557C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5L12 3l9 7.5" />
             <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
             <path d="M10 21v-6a2 2 0 0 1 4 0v6" />
@@ -28,6 +29,7 @@
         <a class="nav-link" href="#gallery">作品展厅</a>
         <a class="nav-link" href="#about">关于小屋</a>
         <a class="nav-link" href="#guestbook">留言本</a>
+        <button type="button" class="nav-link snow-toggle-btn" id="snowToggle" aria-pressed="true" title="开启或暂停飘雪效果">❄ 飘雪</button>
       </nav>
     </div>
   </header>
@@ -211,5 +213,6 @@
   <script src="data/works.js"></script>
   <script src="app.js"></script>
   <script src="components/u208-dock.js"></script>
+  <script src="components/winter-snow.js"></script>
 </body>
 </html>
