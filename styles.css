@@ -1174,6 +1174,10 @@ button {
   gap: 18px;
 }
 
+.modal-body > * {
+  flex-shrink: 0;
+}
+
 /* Tool iframe inside modal */
 .tool-toolbar {
   display: flex;
@@ -1437,10 +1441,10 @@ button {
 
 .polaroid-photo-wrap {
   width: 100%;
+  height: 390px;
   display: flex;
   align-items: center;
   justify-content: center;
-  max-height: 460px;
   background: #101926;
   border-radius: 3px;
   overflow: hidden;
@@ -1448,10 +1452,10 @@ button {
 }
 
 .polaroid-photo-wrap img {
-  width: auto;
+  width: 100%;
+  height: 100%;
   max-width: 100%;
-  height: auto;
-  max-height: 460px;
+  max-height: 100%;
   object-fit: contain;
   display: block;
 }
@@ -1591,6 +1595,7 @@ button {
   .modal-body { padding: 14px 16px 20px; }
   .polaroid-stage { padding: 14px 12px; }
   .polaroid-frame { padding: 12px 12px 16px; }
+  .polaroid-photo-wrap { height: 260px; }
   .polaroid-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .tool-frame { min-height: 430px; height: 58vh; }
 }

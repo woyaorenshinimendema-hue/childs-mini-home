@@ -88,25 +88,30 @@ window.MINI_HOME_DATA = {
       no: "No.03",
       title: "拍立得相册 · 光影集",
       date: "2026.12",
-      cover: "assets/art/polaroid-sx70-cover.jpg",
+      cover: "assets/art/polaroid-sx70-winter.jpg",
       summary: "用宝丽来 SX-70 封存的日常瞬间与光影碎片，点开即可翻看整面拍立得照片墙。",
       tags: ["拍立得相册", "摄影集", "照片墙"],
       aiTools: ["Polaroid SX-70", "照片展柜"],
       // 把你的照片放进 assets/photos/ 文件夹，然后按下面格式增减条目即可
       gallery: [
         {
-          src: "assets/art/window-tea.svg",
-          caption: "示例相纸 01 · 午后窗台的光影（替换为你的照片）",
+          src: "assets/photos/museum-hall-01.jpg",
+          caption: "兵器大厅全景 · 轰-6 与东风导弹阵列",
           date: "2026.12"
         },
         {
-          src: "assets/art/rainy-tram.svg",
-          caption: "示例相纸 02 · 雨后的海岸电车（替换为你的照片）",
+          src: "assets/photos/museum-front-02.jpg",
+          caption: "银翼正视 · 轰-6、DF-2 与东风一号",
           date: "2026.12"
         },
         {
-          src: "assets/art/sea-plane.svg",
-          caption: "示例相纸 03 · 落日海面的纸飞机（替换为你的照片）",
+          src: "assets/photos/museum-jet-top-03.jpg",
+          caption: "仰望穹顶 · 悬吊战机与格栅天光",
+          date: "2026.12"
+        },
+        {
+          src: "assets/photos/museum-q5-04.jpg",
+          caption: "强-5（33027）· 展厅冷调光影",
           date: "2026.12"
         }
       ],
