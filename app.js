@@ -23,11 +23,12 @@
   document.getElementById('heroGreeting').textContent = site.greeting;
   document.getElementById('aboutTitle').textContent = site.aboutTitle;
   document.getElementById('aboutText').textContent = site.aboutText;
-  document.getElementById('ownerBadge').textContent = `Curated by ${site.owner} · ${site.year}`;
+  const ownerBadgeEl = document.getElementById('ownerBadge');
+  if (ownerBadgeEl) ownerBadgeEl.textContent = `Curated by ${site.owner} · ${site.year}`;
   document.getElementById('footerCopy').textContent = `© ${site.year} ${site.title} · Made gently with AI`;
 
   const ghLink = document.getElementById('githubLink');
-  if (site.githubUrl && site.githubUrl.trim()) {
+  if (ghLink && site.githubUrl && site.githubUrl.trim()) {
     ghLink.href = site.githubUrl.trim();
     ghLink.hidden = false;
   }

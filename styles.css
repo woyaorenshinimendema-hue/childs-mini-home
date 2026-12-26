@@ -166,18 +166,22 @@ button {
   background: linear-gradient(135deg, rgba(255, 253, 249, 0.94), rgba(248, 243, 234, 0.9));
   border: 1px solid var(--border);
   border-radius: 28px;
-  padding: 40px 42px;
+  padding: 36px 260px 38px 42px;
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
-.hero-sprig {
+.hero-portrait {
   position: absolute;
-  right: -12px;
-  bottom: -14px;
-  width: 190px;
-  opacity: 0.48;
+  right: 18px;
+  bottom: 0;
+  width: 224px;
+  height: auto;
   pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 84% 88% at 50% 54%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 88% at 50% 54%, #000 58%, transparent 100%);
 }
 
 .hero-eyebrow {
@@ -194,7 +198,7 @@ button {
 }
 
 .hero-title {
-  margin: 18px 0 10px;
+  margin: 0 0 10px;
   font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
   font-size: clamp(30px, 5vw, 44px);
   font-weight: 600;
@@ -1546,11 +1550,21 @@ button {
   }
 }
 
+@media (max-width: 780px) {
+  .hero-card { padding: 30px 26px 24px; }
+  .hero-portrait {
+    position: static;
+    display: block;
+    width: 168px;
+    margin: 16px auto -14px;
+  }
+}
+
 @media (max-width: 680px) {
   .container { padding: 0 14px; }
   .hero { padding: 28px 0 22px; }
-  .hero-card { padding: 28px 22px; border-radius: 22px; }
-  .hero-sprig { width: 120px; opacity: 0.34; }
+  .hero-card { padding: 26px 22px 22px; border-radius: 22px; }
+  .hero-portrait { width: 152px; margin: 14px auto -12px; }
   .toolbar { gap: 10px; }
   .search-wrap { flex: 1 1 100%; }
   .about-card { padding: 22px; }
