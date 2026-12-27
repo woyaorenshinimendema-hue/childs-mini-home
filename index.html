@@ -5,11 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>child’s MINI home · 个人 AI 作品小屋</title>
   <meta name="description" content="一间收集微风、灵感与 AI 实验成品的迷你数字展厅，展示图文手账、AI 短片与互动小工具。" />
+  <meta name="theme-color" content="#DCEAF7" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="child’s MINI home · 个人 AI 作品小屋" />
+  <meta property="og:description" content="一间收集微风、灵感与 AI 实验成品的冬日小屋，内含拍立得相册、互动小玩具与免登录留言墙。" />
+  <meta property="og:image" content="https://woyaorenshinimendema-hue.github.io/childs-mini-home/assets/art/winter-bg.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="child’s MINI home · 个人 AI 作品小屋" />
+  <meta name="twitter:description" content="一间收集微风、灵感与 AI 实验成品的冬日小屋。" />
+  <meta name="twitter:image" content="https://woyaorenshinimendema-hue.github.io/childs-mini-home/assets/art/winter-bg.jpg" />
+  <link rel="icon" type="image/svg+xml" href="assets/art/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227" />
-  <link rel="stylesheet" href="components/u208-dock.css?v=20261227" />
+  <link rel="stylesheet" href="styles.css?v=20261227b" />
+  <link rel="stylesheet" href="components/u208-dock.css?v=20261227b" />
 </head>
 <body>
   <canvas id="winterSnowCanvas" aria-hidden="true"></canvas>
@@ -30,6 +40,7 @@
         <a class="nav-link" href="#about">关于小屋</a>
         <a class="nav-link" href="#guestbook">留言本</a>
         <button type="button" class="nav-link snow-toggle-btn" id="snowToggle" aria-pressed="true" title="开启或暂停飘雪效果">❄ 飘雪</button>
+        <button type="button" class="nav-link snow-toggle-btn audio-toggle-btn" id="audioToggle" aria-pressed="false" title="开启或关闭冬日听雪环境音">♪ 听雪</button>
       </nav>
     </div>
   </header>
@@ -78,6 +89,30 @@
           <h2 class="about-title" id="aboutTitle">关于这间小屋</h2>
           <p class="about-text" id="aboutText"></p>
         </div>
+
+        <div class="now-strip" id="nowStrip">
+          <div class="now-meta">
+            <span class="now-mood-pill" id="nowMood">冬日暖灯</span>
+            <span class="now-item" id="nowListening">最近在听：《情书》原声 · A Winter Story</span>
+            <span class="now-item" id="nowDoing">正在折腾：整理拍立得照片墙，听着雪声发呆</span>
+          </div>
+          <div class="now-actions">
+            <button type="button" class="cocoa-btn" id="cocoaBtn" title="递给小屋一杯热可可">☕ 递一杯热可可 <strong id="cocoaCount">—</strong></button>
+            <span class="visitor-whisper" id="visitorWhisper">欢迎来坐坐</span>
+            <button type="button" class="polaroid-ghost-btn now-edit-btn" id="nowEditBtn" hidden>编辑此刻</button>
+          </div>
+        </div>
+
+        <form class="now-edit-form" id="nowEditForm" hidden>
+          <input type="text" class="polaroid-input" id="nowMoodInput" maxlength="32" placeholder="状态标签（如：冬日暖灯）" aria-label="状态标签" />
+          <input type="text" class="polaroid-input" id="nowListeningInput" maxlength="80" placeholder="最近在听…" aria-label="最近在听" />
+          <input type="text" class="polaroid-input" id="nowDoingInput" maxlength="120" placeholder="正在折腾…" aria-label="正在折腾" />
+          <div class="now-edit-actions">
+            <button type="submit" class="polaroid-primary-btn" id="nowSaveBtn">保存此刻</button>
+            <button type="button" class="polaroid-ghost-btn" id="nowCancelBtn">取消</button>
+          </div>
+          <span class="gb-status" id="nowEditStatus" role="status" aria-live="polite"></span>
+        </form>
       </div>
     </section>
 
@@ -210,10 +245,25 @@
     </div>
   </div>
 
-  <script src="data/works.js?v=20261227"></script>
-  <script src="components/album-cloud.js?v=20261227"></script>
-  <script src="app.js?v=20261227"></script>
-  <script src="components/u208-dock.js?v=20261227"></script>
-  <script src="components/winter-snow.js?v=20261227"></script>
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="全屏照片预览" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭全屏预览">×</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="上一张照片">‹</button>
+    <div class="lightbox-stage">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+    </div>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="下一张照片">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightboxCaption"></span>
+      <span class="lightbox-meta" id="lightboxMeta"></span>
+    </div>
+  </div>
+
+  <script src="data/works.js?v=20261227b"></script>
+  <script src="components/album-cloud.js?v=20261227b"></script>
+  <script src="app.js?v=20261227b"></script>
+  <script src="components/u208-dock.js?v=20261227b"></script>
+  <script src="components/winter-snow.js?v=20261227b"></script>
+  <script src="components/winter-audio.js?v=20261227b"></script>
 </body>
 </html>

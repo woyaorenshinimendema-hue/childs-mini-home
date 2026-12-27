@@ -108,22 +108,26 @@ window.MINI_HOME_DATA = {
         {
           src: "assets/photos/museum-hall-01.jpg",
           caption: "兵器大厅全景 · 轰-6 与东风导弹阵列",
-          date: "2026.12"
+          date: "2026.12",
+          tag: "摄影"
         },
         {
           src: "assets/photos/museum-front-02.jpg",
           caption: "银翼正视 · 轰-6、DF-2 与东风一号",
-          date: "2026.12"
+          date: "2026.12",
+          tag: "摄影"
         },
         {
           src: "assets/photos/museum-jet-top-03.jpg",
           caption: "仰望穹顶 · 悬吊战机与格栅天光",
-          date: "2026.12"
+          date: "2026.12",
+          tag: "摄影"
         },
         {
           src: "assets/photos/museum-q5-04.jpg",
           caption: "强-5（33027）· 展厅冷调光影",
-          date: "2026.12"
+          date: "2026.12",
+          tag: "摄影"
         }
       ],
       notes:

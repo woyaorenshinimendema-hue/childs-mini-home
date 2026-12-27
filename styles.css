@@ -647,6 +647,380 @@ button {
   color: var(--ink-soft);
 }
 
+/* Now Status Strip + Hot Cocoa Counter + Visitor Whisper */
+.now-strip {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(54, 85, 124, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  width: 100%;
+}
+
+.now-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.now-mood-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--navy);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(77, 121, 168, 0.24);
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.now-mood-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #E0A26A;
+  box-shadow: 0 0 6px rgba(224, 162, 106, 0.7);
+}
+
+.now-item {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.now-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.cocoa-btn {
+  appearance: none;
+  border: 1px solid rgba(180, 125, 86, 0.34);
+  background: rgba(255, 250, 244, 0.86);
+  color: #6B4732;
+  font-size: 12.5px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cocoa-btn:hover:not(:disabled) {
+  background: #FFF6EC;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(138, 92, 58, 0.16);
+}
+
+.cocoa-btn.is-sent {
+  background: rgba(247, 232, 214, 0.92);
+  border-color: rgba(180, 125, 86, 0.5);
+}
+
+.visitor-whisper {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.now-edit-form {
+  margin-top: 14px;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(165, 194, 222, 0.36);
+}
+
+.now-edit-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Audio toggle button active glow */
+.audio-toggle-btn.is-playing {
+  background: rgba(54, 85, 124, 0.88);
+  border-color: rgba(54, 85, 124, 0.92);
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(92, 138, 190, 0.36);
+}
+
+/* Guestbook owner reply & moderation controls */
+.gb-owner-reply {
+  margin-top: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(235, 244, 253, 0.78);
+  border: 1px solid rgba(77, 121, 168, 0.22);
+  border-left: 3px solid var(--navy);
+}
+
+.gb-owner-reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.gb-owner-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: var(--navy);
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+}
+
+.gb-owner-reply-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.gb-admin-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+
+.gb-admin-btn {
+  appearance: none;
+  border: 1px solid rgba(165, 194, 222, 0.44);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--navy);
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.gb-admin-btn.is-danger {
+  border-color: rgba(181, 86, 94, 0.32);
+  color: #A84A54;
+}
+
+.gb-reply-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gb-reply-form .polaroid-input {
+  flex: 1 1 160px;
+}
+
+/* Polaroid tag filter, developing effect, expand button & inline edit */
+.polaroid-tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.polaroid-tag-btn {
+  appearance: none;
+  border: 1px solid rgba(165, 194, 222, 0.38);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-soft);
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.polaroid-tag-btn.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
+}
+
+.polaroid-photo-wrap {
+  position: relative;
+}
+
+.polaroid-main-img {
+  cursor: zoom-in;
+}
+
+.polaroid-expand-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(16, 25, 38, 0.62);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  opacity: 0.86;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.polaroid-expand-btn:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+@keyframes polaroidDevelop {
+  0% {
+    opacity: 0.42;
+    filter: blur(5px) brightness(1.18) saturate(0.7);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0) brightness(1) saturate(1);
+  }
+}
+
+.is-developing {
+  animation: polaroidDevelop 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.polaroid-select {
+  flex: 0 0 98px;
+  min-width: 84px;
+}
+
+.polaroid-edit-btn {
+  appearance: none;
+  border: 1px solid rgba(77, 121, 168, 0.34);
+  background: rgba(235, 244, 253, 0.92);
+  color: var(--navy);
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.polaroid-inline-edit {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(54, 85, 124, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Fullscreen Photo Lightbox */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(10, 18, 30, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 68px 66px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.photo-lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-stage {
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: calc(100vh - 132px);
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5);
+  display: block;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.lightbox-prev { left: 16px; }
+.lightbox-next { right: 16px; }
+
+.lightbox-bar {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.lightbox-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
 /* Guestbook (No-login Winter Frosted Note Wall + Supabase) */
 .guestbook-section {
   padding-bottom: 48px;
@@ -1807,9 +2181,11 @@ button {
   .gb-mailbox-flag,
   .polaroid-tile,
   .polaroid-tile:nth-child(odd),
-  .polaroid-tile:nth-child(even) {
+  .polaroid-tile:nth-child(even),
+  .is-developing {
     transform: none;
     transition: none;
+    animation: none;
   }
 }
 
@@ -1857,5 +2233,10 @@ button {
   .polaroid-date-input { flex: 1 1 100%; }
   .polaroid-primary-btn { width: 100%; }
   .polaroid-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .now-edit-form .polaroid-input { flex: 1 1 100%; }
+  .photo-lightbox { padding: 54px 12px 68px; }
+  .lightbox-nav { width: 36px; height: 36px; font-size: 20px; }
+  .lightbox-prev { left: 8px; }
+  .lightbox-next { right: 8px; }
   .tool-frame { min-height: 430px; height: 58vh; }
 }
