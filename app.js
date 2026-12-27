@@ -243,14 +243,108 @@
 
   function buildPolaroidContent(work) {
     const frag = document.createDocumentFragment();
-    const gallery = Array.isArray(work.gallery) && work.gallery.length > 0
-      ? work.gallery
+    const albumCloud = window.MINI_HOME_ALBUM || null;
+    const cloudEnabled = Boolean(albumCloud && typeof albumCloud.isEnabled === 'function' && albumCloud.isEnabled());
+
+    const baseGallery = Array.isArray(work.gallery) && work.gallery.length > 0
+      ? work.gallery.slice()
       : [{ src: work.cover, caption: work.title, date: work.date || '' }];
 
+    let cloudPhotos = [];
+    let mergedGallery = baseGallery.slice();
     let idx = 0;
+    let panelOpen = false;
+    let isMounted = true;
+    let previewUrls = [];
+    let selectedFiles = [];
 
+    function revokePreviews() {
+      previewUrls.forEach((u) => {
+        try { URL.revokeObjectURL(u); } catch { /* ignore */ }
+      });
+      previewUrls = [];
+    }
+
+    cleanupModalEffect = () => {
+      isMounted = false;
+      revokePreviews();
+    };
+
+    function isAdmin() {
+      return Boolean(cloudEnabled && albumCloud.isAdminSession());
+    }
+
+    function currentMonthStr() {
+      if (albumCloud && typeof albumCloud.formatYM === 'function') return albumCloud.formatYM();
+      const d = new Date();
+      return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function rebuildGallery(preferNewest) {
+      const prevCurrent = mergedGallery[idx] || null;
+      mergedGallery = [...cloudPhotos, ...baseGallery];
+      if (mergedGallery.length === 0) {
+        mergedGallery = [{ src: work.cover, caption: work.title, date: work.date || '' }];
+      }
+      if (preferNewest) {
+        idx = 0;
+      } else if (prevCurrent) {
+        const found = mergedGallery.findIndex((item) => (
+          item.isCloud && prevCurrent.isCloud
+            ? item.cloudId === prevCurrent.cloudId
+            : item.src === prevCurrent.src
+        ));
+        idx = found >= 0 ? found : Math.min(idx, mergedGallery.length - 1);
+      } else {
+        idx = 0;
+      }
+    }
+
+    // --- Top bar (photo count + owner upload toggle) ---
+    const topBar = document.createElement('div');
+    topBar.className = 'polaroid-topbar';
+
+    const statusBadge = document.createElement('span');
+    statusBadge.className = 'polaroid-status-badge';
+    topBar.appendChild(statusBadge);
+
+    const adminActions = document.createElement('div');
+    adminActions.className = 'polaroid-admin-actions';
+
+    const adminToggleBtn = document.createElement('button');
+    adminToggleBtn.type = 'button';
+    adminToggleBtn.className = 'polaroid-admin-btn';
+
+    const topLogoutBtn = document.createElement('button');
+    topLogoutBtn.type = 'button';
+    topLogoutBtn.className = 'polaroid-ghost-btn';
+    topLogoutBtn.textContent = '退出';
+
+    if (cloudEnabled) {
+      adminActions.append(adminToggleBtn, topLogoutBtn);
+      topBar.appendChild(adminActions);
+    }
+
+    // --- Collapsible owner panel (login or upload) ---
+    const adminPanel = document.createElement('div');
+    adminPanel.className = 'polaroid-admin-panel';
+    adminPanel.hidden = true;
+
+    // --- Main Polaroid stage ---
     const stage = document.createElement('div');
     stage.className = 'polaroid-stage';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'gallery-nav gallery-prev';
+    prevBtn.setAttribute('aria-label', '上一张照片');
+    prevBtn.textContent = '‹';
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'gallery-nav gallery-next';
+    nextBtn.setAttribute('aria-label', '下一张照片');
+    nextBtn.textContent = '›';
 
     const frame = document.createElement('figure');
     frame.className = 'polaroid-frame';
@@ -258,90 +352,438 @@
     const photoWrap = document.createElement('div');
     photoWrap.className = 'polaroid-photo-wrap';
     const mainImg = document.createElement('img');
-    mainImg.src = gallery[0].src;
-    mainImg.alt = gallery[0].caption || work.title;
     photoWrap.appendChild(mainImg);
 
     const chin = document.createElement('figcaption');
     chin.className = 'polaroid-chin';
     const capText = document.createElement('span');
     capText.className = 'polaroid-caption';
-    capText.textContent = gallery[0].caption || '';
+
+    const chinRight = document.createElement('div');
+    chinRight.className = 'polaroid-chin-right';
     const capMeta = document.createElement('span');
     capMeta.className = 'polaroid-meta';
-    capMeta.textContent = `${gallery[0].date || work.date || ''} · 1 / ${gallery.length}`.trim();
-    chin.append(capText, capMeta);
 
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'polaroid-delete-btn';
+    deleteBtn.textContent = '删除';
+    deleteBtn.hidden = true;
+
+    chinRight.append(capMeta, deleteBtn);
+    chin.append(capText, chinRight);
     frame.append(photoWrap, chin);
 
+    stage.append(prevBtn, frame, nextBtn);
+
+    const grid = document.createElement('div');
+    grid.className = 'polaroid-grid';
     let tileBtns = [];
 
+    function syncTopBar() {
+      const cloudCount = cloudPhotos.length;
+      statusBadge.textContent = cloudCount > 0
+        ? `共 ${mergedGallery.length} 张照片（含 ${cloudCount} 张云端新图）`
+        : `共 ${mergedGallery.length} 张照片`;
+
+      if (!cloudEnabled) return;
+      const loggedIn = isAdmin();
+      adminToggleBtn.textContent = loggedIn ? '📷 上传照片' : '📷 站长上传';
+      adminToggleBtn.classList.toggle('is-active', panelOpen);
+      topLogoutBtn.hidden = !loggedIn;
+    }
+
     function setSlide(nextIdx) {
-      idx = (nextIdx + gallery.length) % gallery.length;
-      const item = gallery[idx];
+      if (mergedGallery.length === 0) return;
+      idx = (nextIdx + mergedGallery.length) % mergedGallery.length;
+      const item = mergedGallery[idx];
       mainImg.src = item.src;
       mainImg.alt = item.caption || work.title;
-      capText.textContent = item.caption || '';
+      capText.textContent = item.caption || '（未填配文）';
       const dateStr = item.date || work.date || '';
-      capMeta.textContent = dateStr ? `${dateStr} · ${idx + 1} / ${gallery.length}` : `${idx + 1} / ${gallery.length}`;
+      capMeta.textContent = dateStr
+        ? `${dateStr} · ${idx + 1} / ${mergedGallery.length}`
+        : `${idx + 1} / ${mergedGallery.length}`;
+      deleteBtn.hidden = !(isAdmin() && item.isCloud && item.cloudId !== null && item.cloudId !== undefined);
       tileBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
     }
 
-    if (gallery.length > 1) {
-      const prevBtn = document.createElement('button');
-      prevBtn.type = 'button';
-      prevBtn.className = 'gallery-nav gallery-prev';
-      prevBtn.setAttribute('aria-label', '上一张照片');
-      prevBtn.textContent = '‹';
-      prevBtn.addEventListener('click', () => setSlide(idx - 1));
+    function renderWall() {
+      const hasMultiple = mergedGallery.length > 1;
+      prevBtn.hidden = !hasMultiple;
+      nextBtn.hidden = !hasMultiple;
 
-      const nextBtn = document.createElement('button');
-      nextBtn.type = 'button';
-      nextBtn.className = 'gallery-nav gallery-next';
-      nextBtn.setAttribute('aria-label', '下一张照片');
-      nextBtn.textContent = '›';
-      nextBtn.addEventListener('click', () => setSlide(idx + 1));
+      grid.innerHTML = '';
+      grid.hidden = !hasMultiple;
 
-      stage.append(prevBtn, frame, nextBtn);
-    } else {
-      stage.appendChild(frame);
-    }
+      if (hasMultiple) {
+        tileBtns = mergedGallery.map((item, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'polaroid-tile' + (i === idx ? ' active' : '');
+          btn.setAttribute('aria-label', `查看照片 ${i + 1}：${item.caption || work.title}`);
 
-    frag.appendChild(stage);
+          const imgWrap = document.createElement('span');
+          imgWrap.className = 'polaroid-tile-photo';
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.caption || `${work.title} ${i + 1}`;
+          img.loading = 'lazy';
+          imgWrap.appendChild(img);
 
-    if (gallery.length > 1) {
-      const grid = document.createElement('div');
-      grid.className = 'polaroid-grid';
-      tileBtns = gallery.map((item, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'polaroid-tile' + (i === 0 ? ' active' : '');
-        btn.setAttribute('aria-label', `查看照片 ${i + 1}：${item.caption || work.title}`);
+          if (item.isCloud) {
+            const cloudTag = document.createElement('span');
+            cloudTag.className = 'polaroid-cloud-tag';
+            cloudTag.textContent = '云端';
+            imgWrap.appendChild(cloudTag);
+          }
 
-        const imgWrap = document.createElement('span');
-        imgWrap.className = 'polaroid-tile-photo';
-        const img = document.createElement('img');
-        img.src = item.src;
-        img.alt = item.caption || `${work.title} ${i + 1}`;
-        img.loading = 'lazy';
-        imgWrap.appendChild(img);
+          const label = document.createElement('span');
+          label.className = 'polaroid-tile-caption';
+          label.textContent = item.caption || `照片 ${i + 1}`;
 
-        const label = document.createElement('span');
-        label.className = 'polaroid-tile-caption';
-        label.textContent = item.caption || `照片 ${i + 1}`;
-
-        btn.append(imgWrap, label);
-        btn.addEventListener('click', () => {
-          setSlide(i);
-          stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          btn.append(imgWrap, label);
+          btn.addEventListener('click', () => {
+            setSlide(i);
+            stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+          grid.appendChild(btn);
+          return btn;
         });
-        grid.appendChild(btn);
-        return btn;
-      });
-      frag.appendChild(grid);
+      } else {
+        tileBtns = [];
+      }
+
+      setSlide(idx);
+      syncTopBar();
     }
 
-    frag.appendChild(createNotesCard(work));
+    function renderAdminPanel() {
+      revokePreviews();
+      selectedFiles = [];
+      adminPanel.innerHTML = '';
+      adminPanel.hidden = !panelOpen || !cloudEnabled;
+      syncTopBar();
+      if (adminPanel.hidden) return;
+
+      if (!isAdmin()) {
+        // --- Login view ---
+        const tip = document.createElement('p');
+        tip.className = 'polaroid-panel-tip';
+        tip.textContent = '仅站长登录后可上传或删除照片，访客无需登录即可浏览整面相册。';
+
+        const form = document.createElement('form');
+        form.className = 'polaroid-login-row';
+        form.noValidate = true;
+
+        const emailInput = document.createElement('input');
+        emailInput.type = 'email';
+        emailInput.className = 'polaroid-input';
+        emailInput.placeholder = '站长邮箱';
+        emailInput.autocomplete = 'username';
+        emailInput.setAttribute('aria-label', '站长邮箱');
+        emailInput.required = true;
+
+        const pwdInput = document.createElement('input');
+        pwdInput.type = 'password';
+        pwdInput.className = 'polaroid-input';
+        pwdInput.placeholder = '站长密码';
+        pwdInput.autocomplete = 'current-password';
+        pwdInput.setAttribute('aria-label', '站长密码');
+        pwdInput.required = true;
+
+        const loginBtn = document.createElement('button');
+        loginBtn.type = 'submit';
+        loginBtn.className = 'polaroid-primary-btn';
+        loginBtn.textContent = '登录站长账号';
+
+        form.append(emailInput, pwdInput, loginBtn);
+
+        const msgEl = document.createElement('p');
+        msgEl.className = 'polaroid-upload-status';
+        msgEl.setAttribute('role', 'status');
+        msgEl.setAttribute('aria-live', 'polite');
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          loginBtn.disabled = true;
+          msgEl.className = 'polaroid-upload-status';
+          msgEl.textContent = '正在验证站长账号…';
+          try {
+            await albumCloud.login(emailInput.value, pwdInput.value);
+            if (!isMounted) return;
+            renderAdminPanel();
+            setSlide(idx);
+          } catch (err) {
+            if (!isMounted) return;
+            msgEl.className = 'polaroid-upload-status is-err';
+            msgEl.textContent = (err && err.message) || '登录失败，请重试';
+          } finally {
+            loginBtn.disabled = false;
+          }
+        });
+
+        adminPanel.append(tip, form, msgEl);
+        return;
+      }
+
+      // --- Logged-in upload view ---
+      const session = albumCloud.getSession();
+      const head = document.createElement('div');
+      head.className = 'polaroid-panel-head';
+
+      const who = document.createElement('span');
+      who.className = 'polaroid-panel-tip';
+      who.textContent = `已登录站长：${(session && session.email) || 'admin'}`;
+
+      const logoutBtn = document.createElement('button');
+      logoutBtn.type = 'button';
+      logoutBtn.className = 'polaroid-ghost-btn';
+      logoutBtn.textContent = '退出登录';
+      logoutBtn.addEventListener('click', async () => {
+        await albumCloud.logout();
+        if (!isMounted) return;
+        renderAdminPanel();
+        setSlide(idx);
+      });
+
+      head.append(who, logoutBtn);
+
+      const dropzone = document.createElement('div');
+      dropzone.className = 'polaroid-dropzone';
+      dropzone.setAttribute('role', 'button');
+      dropzone.setAttribute('tabindex', '0');
+      dropzone.setAttribute('aria-label', '选择或拖拽图片到此处上传');
+
+      const dropText = document.createElement('span');
+      dropText.className = 'polaroid-dropzone-text';
+      dropText.textContent = '点击这里选照片，或直接把图片拖进来（支持多选，自动压缩）';
+      dropzone.appendChild(dropText);
+
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.multiple = true;
+      fileInput.hidden = true;
+
+      const previewStrip = document.createElement('div');
+      previewStrip.className = 'polaroid-preview-strip';
+      previewStrip.hidden = true;
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'polaroid-upload-row';
+
+      const captionInput = document.createElement('input');
+      captionInput.type = 'text';
+      captionInput.className = 'polaroid-input';
+      captionInput.maxLength = 120;
+      captionInput.placeholder = '可选：给这组照片写一句配文（最多 120 字）';
+      captionInput.setAttribute('aria-label', '照片配文');
+
+      const dateInput = document.createElement('input');
+      dateInput.type = 'text';
+      dateInput.className = 'polaroid-input polaroid-date-input';
+      dateInput.maxLength = 24;
+      dateInput.value = currentMonthStr();
+      dateInput.placeholder = '2026.12';
+      dateInput.setAttribute('aria-label', '拍摄日期');
+
+      const uploadBtn = document.createElement('button');
+      uploadBtn.type = 'button';
+      uploadBtn.className = 'polaroid-primary-btn';
+      uploadBtn.textContent = '上传到相册';
+      uploadBtn.disabled = true;
+
+      metaRow.append(captionInput, dateInput, uploadBtn);
+
+      const statusEl = document.createElement('p');
+      statusEl.className = 'polaroid-upload-status';
+      statusEl.setAttribute('role', 'status');
+      statusEl.setAttribute('aria-live', 'polite');
+
+      function updateSelection(fileList) {
+        revokePreviews();
+        selectedFiles = Array.from(fileList || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+        previewStrip.innerHTML = '';
+
+        if (selectedFiles.length === 0) {
+          previewStrip.hidden = true;
+          uploadBtn.disabled = true;
+          dropText.textContent = '点击这里选照片，或直接把图片拖进来（支持多选，自动压缩）';
+          return;
+        }
+
+        const totalBytes = selectedFiles.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
+        const totalLabel = albumCloud.formatBytes ? albumCloud.formatBytes(totalBytes) : `${Math.round(totalBytes / 1024)} KB`;
+        dropText.textContent = `已选择 ${selectedFiles.length} 张照片（原图共 ${totalLabel}，上传前自动压缩）`;
+        uploadBtn.disabled = false;
+        previewStrip.hidden = false;
+
+        selectedFiles.slice(0, 8).forEach((file) => {
+          const item = document.createElement('div');
+          item.className = 'polaroid-preview-item';
+          const thumb = document.createElement('img');
+          const url = URL.createObjectURL(file);
+          previewUrls.push(url);
+          thumb.src = url;
+          thumb.alt = file.name;
+          item.appendChild(thumb);
+          previewStrip.appendChild(item);
+        });
+
+        if (selectedFiles.length > 8) {
+          const more = document.createElement('div');
+          more.className = 'polaroid-preview-more';
+          more.textContent = `+${selectedFiles.length - 8}`;
+          previewStrip.appendChild(more);
+        }
+      }
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      fileInput.addEventListener('change', () => updateSelection(fileInput.files));
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('is-dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('is-dragover');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files) {
+          updateSelection(e.dataTransfer.files);
+        }
+      });
+
+      uploadBtn.addEventListener('click', async () => {
+        if (selectedFiles.length === 0) return;
+        uploadBtn.disabled = true;
+        dropzone.style.pointerEvents = 'none';
+        const captionBase = captionInput.value.trim();
+        const photoDate = dateInput.value.trim() || currentMonthStr();
+        const total = selectedFiles.length;
+        const added = [];
+        let failedCount = 0;
+        let lastErrMsg = '';
+
+        for (let i = 0; i < total; i++) {
+          if (!isMounted) break;
+          statusEl.className = 'polaroid-upload-status';
+          statusEl.textContent = `正在压缩并上传第 ${i + 1} / ${total} 张…`;
+          try {
+            const uploaded = await albumCloud.uploadPhoto(selectedFiles[i], {
+              caption: captionBase,
+              photoDate
+            });
+            added.push(uploaded);
+          } catch (err) {
+            failedCount++;
+            lastErrMsg = (err && err.message) || '上传失败';
+            if (/请先登录|登录已过期|站长上传权限/.test(lastErrMsg)) break;
+          }
+        }
+
+        if (!isMounted) return;
+        dropzone.style.pointerEvents = '';
+
+        if (added.length > 0) {
+          cloudPhotos = [...added.reverse(), ...cloudPhotos];
+          rebuildGallery(true);
+          renderWall();
+          captionInput.value = '';
+          fileInput.value = '';
+          updateSelection([]);
+        } else {
+          uploadBtn.disabled = selectedFiles.length === 0;
+        }
+
+        if (failedCount === 0 && added.length > 0) {
+          const origSum = added.reduce((s, p) => s + (p.originalSize || 0), 0);
+          const finalSum = added.reduce((s, p) => s + (p.finalSize || 0), 0);
+          const sizeNote = origSum > 0 && finalSum < origSum
+            ? `（${albumCloud.formatBytes(origSum)} → ${albumCloud.formatBytes(finalSum)}）`
+            : '';
+          statusEl.className = 'polaroid-upload-status is-ok';
+          statusEl.textContent = `上传成功！新增 ${added.length} 张照片${sizeNote}，全网已同步可见。`;
+        } else if (added.length > 0) {
+          statusEl.className = 'polaroid-upload-status is-err';
+          statusEl.textContent = `已上传 ${added.length} 张，${failedCount} 张失败：${lastErrMsg}`;
+        } else {
+          statusEl.className = 'polaroid-upload-status is-err';
+          statusEl.textContent = `上传失败：${lastErrMsg || '请稍后重试'}`;
+          if (!isAdmin()) {
+            renderAdminPanel();
+            setSlide(idx);
+          }
+        }
+      });
+
+      adminPanel.append(head, fileInput, dropzone, previewStrip, metaRow, statusEl);
+    }
+
+    prevBtn.addEventListener('click', () => setSlide(idx - 1));
+    nextBtn.addEventListener('click', () => setSlide(idx + 1));
+
+    adminToggleBtn.addEventListener('click', () => {
+      panelOpen = !panelOpen;
+      renderAdminPanel();
+    });
+
+    topLogoutBtn.addEventListener('click', async () => {
+      await albumCloud.logout();
+      if (!isMounted) return;
+      renderAdminPanel();
+      setSlide(idx);
+    });
+
+    deleteBtn.addEventListener('click', async () => {
+      const target = mergedGallery[idx];
+      if (!target || !target.isCloud || !isAdmin()) return;
+      const ok = window.confirm('确定要从云端相册删除这张照片吗？删除后无法恢复。');
+      if (!ok) return;
+      deleteBtn.disabled = true;
+      try {
+        await albumCloud.deletePhoto(target);
+        if (!isMounted) return;
+        cloudPhotos = cloudPhotos.filter((p) => p.cloudId !== target.cloudId);
+        rebuildGallery(false);
+        renderWall();
+      } catch (err) {
+        if (!isMounted) return;
+        window.alert((err && err.message) || '删除失败，请稍后重试');
+      } finally {
+        deleteBtn.disabled = false;
+      }
+    });
+
+    frag.append(topBar, adminPanel, stage, grid, createNotesCard(work));
+    renderWall();
+
+    // Asynchronously load cloud-uploaded photos and prepend them above static photos
+    if (cloudEnabled) {
+      albumCloud.fetchPhotos()
+        .then((rows) => {
+          if (!isMounted || !Array.isArray(rows) || rows.length === 0) return;
+          cloudPhotos = rows;
+          rebuildGallery(true);
+          renderWall();
+        })
+        .catch(() => {
+          // Silently fall back to static local gallery if cloud request fails
+        });
+    }
+
     return frag;
   }
 

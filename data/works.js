@@ -52,6 +52,17 @@ window.MINI_HOME_DATA = {
     cooldownSeconds: 15
   },
 
+  // 拍立得相册云端存储配置（Supabase Storage + Auth）
+  // 访客免登录查看所有照片；仅开通 app_metadata.role = "admin" 的站长账号可通过页面内「站长上传」新增或删除照片
+  albumCloud: {
+    supabaseUrl: "https://ladnqbpzeehzaltiwacu.supabase.co",
+    supabaseAnonKey: "sb_publishable_vJrwciRcAJxpCEeFxX5oSg_Nq5mUNwr",
+    table: "album_photos",
+    bucket: "album-photos",
+    maxEdge: 1600,
+    jpegQuality: 0.85
+  },
+
   works: [
     {
       id: "gravity-chimes",
@@ -116,7 +127,7 @@ window.MINI_HOME_DATA = {
         }
       ],
       notes:
-        "把你想展示的照片放进本地 assets/photos/ 文件夹，再打开 data/works.js 替换上面 gallery 里的图片路径、说明和日期，就能随时往这本拍立得相册里添新照片。"
+        "支持点击右上角「📷 站长上传」登录后直接从电脑或手机秒传新照片（自动无感压缩并同步全网）；也兼容把本地照片放入 assets/photos/ 并在 data/works.js 中维护。"
     }
   ]
 };
